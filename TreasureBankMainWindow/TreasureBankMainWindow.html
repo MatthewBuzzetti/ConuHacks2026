@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Bank | Explorer's Ledger</title>
+    </head>
+<body class="theme-jungle">
+
+    <header>
+        <div class="status-bar">
+            <span id="environment-tag">📍 Mysterious Island</span>
+            <span id="mode-tag">Mode: Standard</span>
+        </div>
+        <h1>Explorer's Ledger</h1>
+        <p class="greeting">Welcome back, Captain.</p>
+    </header>
+
+    <main>
+        <section class="chests-container">
+            <article class="chest" id="checking-chest">
+                <h2>Checking Chest</h2>
+                <div class="balance-display">
+                    <span class="currency">Gold:</span>
+                    <span class="amount" id="checking-balance">1,250</span>
+                </div>
+            </article>
+
+            <article class="chest" id="savings-chest">
+                <h2>Savings Vault</h2>
+                <div class="balance-display">
+                    <span class="currency">Gold:</span>
+                    <span class="amount" id="savings-balance">5,000</span>
+                </div>
+            </article>
+        </section>
+
+        <section class="actions-panel">
+            <h3>Expedition Actions</h3>
+            
+            <div class="transaction-controls">
+                <input type="number" id="gold-amount" placeholder="Amount of coins...">
+                
+                <div class="button-group">
+                    <button id="deposit-btn">Deposit</button>
+                    <button id="withdraw-btn">Withdraw</button>
+                </div>
+
+                <div class="transfer-control">
+                    <button id="transfer-btn">Transfer to Vault</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div id="voice-companion">
+            <p><em>“The jungle is quiet, Captain. Ready for orders.”</em></p>
+        </div>
+    </footer>
+
+</body>
+</html>
