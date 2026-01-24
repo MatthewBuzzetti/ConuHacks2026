@@ -78,3 +78,20 @@ function speak(message) {
     speech.rate = 0.9;  // Slower, more deliberate
     window.speechSynthesis.speak(speech);
 }
+
+// This function will be triggered by the Raspberry Pi data
+function adjustCamouflage(brightnessValue) {
+    // brightnessValue would be 0 (dark) to 100 (bright)
+    const root = document.querySelector(':root');
+    
+    if (brightnessValue < 30) {
+        // Deep Cave Colors
+        root.style.setProperty('--jungle-dark', '#050a05');
+        root.style.setProperty('--gold', '#00ccff'); // Blue "bioluminescent" gold
+        speak("Ambience detected: Dark cave. Adjusting optics.");
+    } else {
+        // Bright Jungle Colors
+        root.style.setProperty('--jungle-dark', '#0d1a0d');
+        root.style.setProperty('--gold', '#d4af37');
+    }
+}
