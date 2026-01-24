@@ -22,6 +22,8 @@
         </div>
         <h1>Explorer's Ledger</h1>
         <p class="greeting">Welcome back, Captain.</p>
+        <div id="connection-status" style="width: 15px; height: 15px; background: red; border-radius: 50%; display: inline-block;"></div>
+<span id="status-text">Pi Offline</span>
     </header>
 
     <main>
@@ -45,6 +47,12 @@
 
         <section class="actions-panel">
             <h3>Expedition Actions</h3>
+            <button id="activate-mic-btn" onclick="startSpyVoice()" style="background: #2ecc71;">
+                Activate Spy Ear
+            </button>
+            <button id="deactivate-mic-btn" onclick="stopSpyVoice()" style="background: #e74c3c;">
+                Deactivate Spy Ear
+            </button>
             
             <div class="transaction-controls">
                 <input type="number" id="gold-amount" placeholder="Amount of coins...">
