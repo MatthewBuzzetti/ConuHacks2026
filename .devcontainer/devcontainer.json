@@ -12,10 +12,14 @@ For config options, see https://github.com/devcontainers/templates/tree/main/src
 	"name": "A3 PD", // The name of your dev container.
 	"dockerComposeFile": "docker-compose.yml", // The Docker Compose file for your dev container.
 	"service": "node", // The name of the service within the Docker Compose file to use as the primary service for your development environment.
-	"workspaceFolder": "/workspaces", // The location of your workspace folder inside the dev container.
+	"workspaceFolder": "/workspaces/ConuHacks2026", // The location of your workspace folder inside the dev container.
 
+	"mounts": [
+		"source=${localEnv:HOME}${localEnv:USERPROFILE}/.gitconfig,target=/home/node/.gitconfig,type=bind,consistency=cached"
+	],
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	"features": {
+		"ghcr.io/devcontainers/features/github-cli:1": {},
 		"ghcr.io/devcontainers-community/npm-features/typescript:1": {
 			"version": "5.3.3" // Adding TypeScript support with a specific version.
 		},
@@ -46,5 +50,5 @@ For config options, see https://github.com/devcontainers/templates/tree/main/src
 		}
 	},
 	// The command to run after the dev container is created.
-	"postCreateCommand": "cd server && npm install && cd ../client && npm install"
+	"postCreateCommand": "npm install"
 }
