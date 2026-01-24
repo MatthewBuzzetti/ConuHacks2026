@@ -154,15 +154,27 @@ socket.onmessage = (event) => {
 
 // Function to handle the specific logic for voice commands
 function handleVoiceCommand(command) {
-    if (command === 'balance') {
+    const feedback = document.getElementById('voice-companion');
+
+    // "My Balance" command
+    if (command.includes('balance') || command.includes('gold')) {
         speak(`Captain, your chest contains ${checkingBalance} gold coins.`);
-        // Add a haptic pulse if testing on a phone
-        if (navigator.vibrate) navigator.vibrate(200);
+        feedback.innerHTML = `<p><em>“Checking the ledger... You have ${checkingBalance} gold.”</em></p>`;
     }
-    
-    if (command === 'spy mode') {
-        document.body.classList.toggle('spy-mode');
-        speak("Switching to invisible mode.");
+
+    // "Transfer" command
+    if (command.includes('transfer')) {
+        const amount = checkingBalance;
+        savingsBalance += amount;
+        checkingBalance = 0;
+        updateDisplay();
+        speak("All gold has been moved to the vault for safekeeping.");
+    }
+
+    // "Spy Mode" command
+    if (command.includes('spy mode') || command.includes('invisible')) {
+        document.body.classList.add('spy-mode');
+        speak("Going dark. Invisible mode active.");
     }
 }
 
@@ -170,4 +182,31 @@ socket.onopen = () => {
     document.getElementById('connection-status').style.background = '#2ecc71'; // Green
     document.getElementById('status-text').textContent = "Pi Online";
     speak("Connection established, Captain.");
+};
+
+// 1. Initialize the "Ear" (Speech Recognition)
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = new Recognition();
+
+mic.continuous = true; // Keep listening
+mic.interimResults = false; // Only send final phrases
+mic.lang = 'en-US';
+
+// 2. Start the Mic
+function startSpyVoice() {
+    mic.start();
+    console.log("Listening for your command, Captain...");
+}
+
+// 3. The "Interrupt" - What happens when it hears a word
+mic.onresult = (event) => {
+    const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+    console.log("Heard:", transcript);
+
+    handleVoiceCommand(transcript);
+};
+
+// Error handling (e.g., if mic is blocked)
+mic.onerror = (event) => {
+    console.error("Speech Recognition Error:", event.error);
 };
