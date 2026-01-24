@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { config, getServerUrl } from '../config';
 
+console.log('Config loaded:', config);
+
 interface TreasureData {
   proximity: number; // 0-100 (0 = at treasure, 100 = far away)
   message?: string;  // Optional voice message from laptop
@@ -67,11 +69,11 @@ export const useWebSocket = () => {
   }, []);
 
   // Mock data simulator for testing WITHOUT backend
-  const simulateMockData = () => {
-    let mockProximity = 100;
-    const interval = setInterval(() => {
-      mockProximity -= 10;
-      if (mockProximity < 0) mockProximity = 100;
+ const simulateMockData = () => {
+  let mockProximity = 30;  // Start closer
+  const interval = setInterval(() => {
+    mockProximity -= 10;
+    if (mockProximity < 0) mockProximity = 30;
       
       setProximity(mockProximity);
       
