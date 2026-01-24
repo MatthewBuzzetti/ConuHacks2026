@@ -165,3 +165,9 @@ function handleVoiceCommand(command) {
         speak("Switching to invisible mode.");
     }
 }
+
+socket.onopen = () => {
+    document.getElementById('connection-status').style.background = '#2ecc71'; // Green
+    document.getElementById('status-text').textContent = "Pi Online";
+    speak("Connection established, Captain.");
+};
