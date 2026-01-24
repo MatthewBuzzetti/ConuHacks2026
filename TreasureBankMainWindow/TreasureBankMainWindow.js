@@ -63,7 +63,7 @@ document.addEventListener('keydown', (event) => {
         
         if (isSpy) {
             modeTag.textContent = "Mode: Spy (Invisible)";
-            // FIXED: Use the pirate translator!
+            
             speak(pirateTranslate('spy_mode')); 
         } else {
             modeTag.textContent = "Mode: Standard";
