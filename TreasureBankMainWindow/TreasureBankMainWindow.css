@@ -129,3 +129,24 @@ footer {
     text-align: center;
     border-top: 1px dashed var(--gold);
 }
+
+/* Spy Mode Overrides */
+body.spy-mode {
+    background-color: #000 !important; /* Total Blackout */
+    cursor: none; /* Hide the mouse for 'Invisible' mode */
+}
+
+body.spy-mode .chest, 
+body.spy-mode .actions-panel, 
+body.spy-mode header {
+    border-color: #00ff41; /* Matrix/Hacker Green */
+    background: transparent;
+    box-shadow: none;
+    color: #00ff41;
+}
+
+body.spy-mode h1, 
+body.spy-mode .amount {
+    color: #00ff41;
+    text-shadow: 0 0 5px #00ff41;
+}

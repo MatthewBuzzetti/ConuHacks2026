@@ -53,3 +53,28 @@ document.getElementById('deposit-btn').addEventListener('click', () => {
         goldInput.value = '';
     }
 });
+
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === 's') {
+        document.body.classList.toggle('spy-mode');
+        
+        const isSpy = document.body.classList.contains('spy-mode');
+        const modeTag = document.getElementById('mode-tag');
+        
+        if (isSpy) {
+            modeTag.textContent = "Mode: Spy (Invisible)";
+            speak("Spy mode active. The jungle has gone dark, Captain.");
+        } else {
+            modeTag.textContent = "Mode: Standard";
+            speak("Returning to the clearing.");
+        }
+    }
+});
+
+// The "Indiana Jones" Voice Synth
+function speak(message) {
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.pitch = 0.8; // Deeper voice
+    speech.rate = 0.9;  // Slower, more deliberate
+    window.speechSynthesis.speak(speech);
+}
