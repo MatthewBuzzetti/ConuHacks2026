@@ -210,3 +210,30 @@ mic.onresult = (event) => {
 mic.onerror = (event) => {
     console.error("Speech Recognition Error:", event.error);
 };
+
+let isMicActive = false;
+
+function startSpyVoice() {
+    isMicActive = true;
+    mic.start();
+    document.getElementById('status-text').textContent = "Mic: Listening...";
+    console.log("Spy Ear Online.");
+}
+
+function stopSpyVoice() {
+    isMicActive = false; 
+    mic.stop(); // This triggers the 'onend' event
+    document.getElementById('status-text').textContent = "Mic: Dormant";
+    speak("The ear is closed, Captain. Stealth protocols offline.");
+}
+
+// 🛡️ The Updated Watchdog Timer
+mic.onend = () => {
+    // Only restart if the user HASN'T manually stopped it
+    if (isMicActive) {
+        console.log("Watchdog: Restarting microphone due to timeout...");
+        mic.start();
+    } else {
+        console.log("Mic successfully deactivated.");
+    }
+};
