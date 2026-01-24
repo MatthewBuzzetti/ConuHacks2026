@@ -95,3 +95,29 @@ function adjustCamouflage(brightnessValue) {
         root.style.setProperty('--gold', '#d4af37');
     }
 }
+
+// This is the "Camouflage" Receiver
+function activateCamouflage(detectedColor) {
+    const root = document.querySelector(':root');
+    const companionOutput = document.getElementById('voice-companion');
+    
+    // 1. Update the background variable
+    root.style.setProperty('--jungle-dark', detectedColor);
+    
+    // 2. Logic to determine the "Atmosphere" message
+    let message = "";
+    if (detectedColor === '#4a0000') {
+        message = "Captain, we've reached the Volcanic Ridge. Camouflage set to Crimson.";
+        root.style.setProperty('--gold', '#ffcc00'); // Brighter gold for red background
+    } else if (detectedColor === '#002b4a') {
+        message = "Submerging into the Blue Grotto. Bioluminescence active.";
+        root.style.setProperty('--gold', '#00e5ff'); // Cyan gold for blue background
+    } else {
+        message = "Back in the thick of it. Standard Jungle Green restored.";
+        root.style.setProperty('--gold', '#d4af37'); // Original gold
+    }
+
+    // 3. Update the UI and speak
+    companionOutput.innerHTML = `<p><em>“${message}”</em></p>`;
+    speak(message);
+}
