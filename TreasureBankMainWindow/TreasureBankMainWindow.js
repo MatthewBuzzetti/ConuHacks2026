@@ -71,11 +71,18 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// The "Indiana Jones" Voice Synth
 function speak(message) {
     const speech = new SpeechSynthesisUtterance(message);
-    speech.pitch = 0.8; // Deeper voice
-    speech.rate = 0.9;  // Slower, more deliberate
+    
+    // Assign the custom voice we found
+    if (adventurerVoice) {
+        speech.voice = adventurerVoice;
+    }
+
+    speech.pitch = 0.7; // Range 0 to 2 (Lower = Deeper)
+    speech.rate = 0.85; // Range 0.1 to 10 (Lower = Slower)
+    speech.volume = 1;  // Range 0 to 1
+
     window.speechSynthesis.speak(speech);
 }
 
@@ -154,27 +161,21 @@ socket.onmessage = (event) => {
 
 // Function to handle the specific logic for voice commands
 function handleVoiceCommand(command) {
-    const feedback = document.getElementById('voice-companion');
-
-    // "My Balance" command
-    if (command.includes('balance') || command.includes('gold')) {
-        speak(`Captain, your chest contains ${checkingBalance} gold coins.`);
-        feedback.innerHTML = `<p><em>“Checking the ledger... You have ${checkingBalance} gold.”</em></p>`;
+    if (command.includes('balance')) {
+        const response = pirateTranslate('balance');
+        speak(response);
     }
-
-    // "Transfer" command
+    
     if (command.includes('transfer')) {
-        const amount = checkingBalance;
-        savingsBalance += amount;
-        checkingBalance = 0;
-        updateDisplay();
-        speak("All gold has been moved to the vault for safekeeping.");
-    }
-
-    // "Spy Mode" command
-    if (command.includes('spy mode') || command.includes('invisible')) {
-        document.body.classList.add('spy-mode');
-        speak("Going dark. Invisible mode active.");
+        if (checkingBalance > 0) {
+            const amount = checkingBalance;
+            savingsBalance += amount;
+            checkingBalance = 0;
+            updateDisplay();
+            speak(pirateTranslate('transfer'));
+        } else {
+            speak(pirateTranslate('error'));
+        }
     }
 }
 
@@ -217,17 +218,17 @@ function startSpyVoice() {
     isMicActive = true;
     mic.start();
     document.getElementById('status-text').textContent = "Mic: Listening...";
-    console.log("Spy Ear Online.");
+    console.log("Systems Online.");
 }
 
 function stopSpyVoice() {
     isMicActive = false; 
     mic.stop(); // This triggers the 'onend' event
     document.getElementById('status-text').textContent = "Mic: Dormant";
-    speak("The ear is closed, Captain. Stealth protocols offline.");
+    speak("The ear is closed, Captain. System offline.");
 }
 
-// 🛡️ The Updated Watchdog Timer
+//The Updated Watchdog Timer
 mic.onend = () => {
     // Only restart if the user HASN'T manually stopped it
     if (isMicActive) {
@@ -237,3 +238,42 @@ mic.onend = () => {
         console.log("Mic successfully deactivated.");
     }
 };
+
+// Pirate voice from here to line 285
+
+let adventurerVoice = null;
+
+function loadVoices() {
+    const voices = window.speechSynthesis.getVoices();
+    
+    // Look for 'UK English' or 'Irish'—these often sound more "piratey" 
+    // when you drop the pitch.
+    adventurerVoice = voices.find(voice => 
+        voice.name.includes('UK English Male') || 
+        voice.name.includes('Ireland') ||
+        voice.name.includes('Microsoft James')
+    );
+
+    if (!adventurerVoice) adventurerVoice = voices[0];
+}
+
+function speak(message) {
+    const speech = new SpeechSynthesisUtterance(message);
+    if (adventurerVoice) speech.voice = adventurerVoice;
+
+    // The Pirate "Tuning": Deep and slow
+    speech.pitch = 0.5; // Very deep
+    speech.rate = 0.75; // Slow, deliberate drawl
+    
+    window.speechSynthesis.speak(speech);
+}
+
+function pirateTranslate(event) {
+    const phrases = {
+        'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
+        'transfer': `Arr! Moving the loot to the deep vault!`,
+        'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
+        'error': `Belay that! We haven't enough gold for such a venture!`
+    };
+    return phrases[event] || event;
+}
