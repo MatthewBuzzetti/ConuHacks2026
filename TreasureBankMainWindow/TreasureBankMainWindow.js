@@ -121,3 +121,47 @@ function activateCamouflage(detectedColor) {
     companionOutput.innerHTML = `<p><em>“${message}”</em></p>`;
     speak(message);
 }
+
+// 📡 THE PI BRIDGE: WebSocket Connection
+// Replace 'localhost' with your Raspberry Pi's IP address later
+const socket = new WebSocket('ws://localhost:5000');
+
+// When the connection to the Pi is established
+socket.onopen = () => {
+    console.log("Connected to the Raspberry Pi Brain!");
+    speak("Bridge established. Sensors are online, Captain.");
+};
+
+// This is the "ISR" (Interrupt Service Routine) for incoming Pi data
+socket.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    
+    // 1. Handle Camouflage (Color Data)
+    if (data.type === 'color') {
+        activateCamouflage(data.value);
+    }
+    
+    // 2. Handle Voice Commands (Speech-to-Text)
+    if (data.type === 'voice_command') {
+        handleVoiceCommand(data.value);
+    }
+
+    // 3. Handle Brightness
+    if (data.type === 'brightness') {
+        adjustBrightness(data.value);
+    }
+};
+
+// Function to handle the specific logic for voice commands
+function handleVoiceCommand(command) {
+    if (command === 'balance') {
+        speak(`Captain, your chest contains ${checkingBalance} gold coins.`);
+        // Add a haptic pulse if testing on a phone
+        if (navigator.vibrate) navigator.vibrate(200);
+    }
+    
+    if (command === 'spy mode') {
+        document.body.classList.toggle('spy-mode');
+        speak("Switching to invisible mode.");
+    }
+}
