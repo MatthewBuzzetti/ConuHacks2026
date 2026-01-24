@@ -21,6 +21,8 @@ services:
             PGHOST: ${POSTGRES_HOST} # PostgreSQL host, value taken from an environment variable.
             PGUSER: ${POSTGRES_USER} # PostgreSQL user.
             PGPASSWORD: ${POSTGRES_PASSWORD} # PostgreSQL password.
+            PGDATABASE: ${POSTGRES_DB} 
+
 
     # Defines the 'db' service.
     db:

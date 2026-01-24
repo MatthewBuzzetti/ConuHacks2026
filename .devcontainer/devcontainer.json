@@ -12,24 +12,20 @@ For config options, see https://github.com/devcontainers/templates/tree/main/src
 	"name": "A3 PD", // The name of your dev container.
 	"dockerComposeFile": "docker-compose.yml", // The Docker Compose file for your dev container.
 	"service": "node", // The name of the service within the Docker Compose file to use as the primary service for your development environment.
-	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}", // The location of your workspace folder inside the dev container.
+	"workspaceFolder": "/workspaces", // The location of your workspace folder inside the dev container.
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	"features": {
 		"ghcr.io/devcontainers-community/npm-features/typescript:1": {
-			"version": "5.3.3" // Adding TypeScript support with a specidevcontic version.
+			"version": "5.3.3" // Adding TypeScript support with a specific version.
 		},
 		"ghcr.io/robbert229/devcontainer-features/postgresql-client:1": {
 			"version": "16" // Adding PostgreSQL client with a specific version.
 		},
-		"ghcr.io/devcontainers-contrib/features/tsx:1": {
-			"version": "4.7.0" // Adding TSX support with a specific version.
-		},
-		"ghcr.io/devcontainers-contrib/features/prettier:1": {
-			"version": "3.2.4" // Adding Prettier support with a specific version.
+		"ghcr.io/devcontainers/features/node:1": {
+			"version": "20" // Adding Node.js support with a specific version.
 		}
 	},
-
 	// Configure tool-specific properties.
 	"customizations": {
 		// Customizations specific to Visual Studio Code.
