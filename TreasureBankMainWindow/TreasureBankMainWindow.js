@@ -63,28 +63,14 @@ document.addEventListener('keydown', (event) => {
         
         if (isSpy) {
             modeTag.textContent = "Mode: Spy (Invisible)";
-            speak("Spy mode active. The jungle has gone dark, Captain.");
+            // FIXED: Use the pirate translator!
+            speak(pirateTranslate('spy_mode')); 
         } else {
             modeTag.textContent = "Mode: Standard";
-            speak("Returning to the clearing.");
+            speak(pirateTranslate('standard_mode'));
         }
     }
 });
-
-function speak(message) {
-    const speech = new SpeechSynthesisUtterance(message);
-    
-    // Assign the custom voice we found
-    if (adventurerVoice) {
-        speech.voice = adventurerVoice;
-    }
-
-    speech.pitch = 0.7; // Range 0 to 2 (Lower = Deeper)
-    speech.rate = 0.85; // Range 0.1 to 10 (Lower = Slower)
-    speech.volume = 1;  // Range 0 to 1
-
-    window.speechSynthesis.speak(speech);
-}
 
 // This function will be triggered by the Raspberry Pi data
 function adjustCamouflage(brightnessValue) {
@@ -245,35 +231,44 @@ let adventurerVoice = null;
 
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
-    
-    // Look for 'UK English' or 'Irish'—these often sound more "piratey" 
-    // when you drop the pitch.
+    // Hunt for the deep, rugged voice
     adventurerVoice = voices.find(voice => 
         voice.name.includes('UK English Male') || 
         voice.name.includes('Ireland') ||
-        voice.name.includes('Microsoft James')
+        voice.name.includes('James')
     );
-
     if (!adventurerVoice) adventurerVoice = voices[0];
 }
 
-function speak(message) {
-    const speech = new SpeechSynthesisUtterance(message);
-    if (adventurerVoice) speech.voice = adventurerVoice;
+//Tells the browser to load the voices as soon as they are ready
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices(); 
 
-    // The Pirate "Tuning": Deep and slow
-    speech.pitch = 0.5; // Very deep
-    speech.rate = 0.75; // Slow, deliberate drawl
-    
-    window.speechSynthesis.speak(speech);
-}
-
-function pirateTranslate(event) {
+function pirateTranslate(key) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
+        'standard_mode': `Returning to the clearing, landlubber.`,
         'error': `Belay that! We haven't enough gold for such a venture!`
     };
-    return phrases[event] || event;
+    return phrases[key] || key;
 }
+
+function speak(message) {
+    // Stop any current talking so it doesn't overlap
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(message);
+    
+    if (adventurerVoice) {
+        speech.voice = adventurerVoice;
+    }
+
+    speech.pitch = 0.5; // Deep pirate growl
+    speech.rate = 0.7;  // Slow pirate drawl
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
