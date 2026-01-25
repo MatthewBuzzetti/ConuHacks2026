@@ -1,4 +1,4 @@
-let checkingBalance = 1250;
+let checkingBalance = parseFloat(localStorage.getItem('treasureBankBalance')) || 1250;
 let savingsBalance = 5000;
 let coinsBalance = 100;
 
@@ -62,6 +62,9 @@ function speak(message) {
    ========================================= */
 
 function updateDisplay() {
+    // SAVE the balance every time the display updates
+    localStorage.setItem('treasureBankBalance', checkingBalance);
+    
     checkingDisplay.textContent = checkingBalance.toLocaleString();
     savingsDisplay.textContent = savingsBalance.toLocaleString();
     coinsDisplay.textContent = coinsBalance.toLocaleString();
