@@ -132,22 +132,6 @@ document.addEventListener('keydown', (event) => {
 });
 
 /* =========================================
-   4. CAMERA SENSOR LOGIC (Brightness & Color)
-   ========================================= */
-function activateCamouflage(detectedColor) {
-    const root = document.querySelector(':root');
-    root.style.setProperty('--jungle-dark', detectedColor);
-    console.log("Camouflage synced to:", detectedColor);
-}
-
-function adjustBrightness(val) {
-    // 0 = Dark, 255 = Bright
-    const root = document.querySelector(':root');
-    const opacity = val < 50 ? 1.0 : 0.6; // Get brighter in the dark
-    root.style.setProperty('--text-opacity', opacity);
-}
-
-/* =========================================
    5. THE EAR (Speech Recognition)
    ========================================= */
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -221,7 +205,6 @@ function handleVoiceCommand(text) {
         }
     }
 
-    // 5. Check for Spy Mode Toggle
     if (text.includes('spy') || text.includes('dark')) {
         toggleSpyMode();
     }
@@ -343,3 +326,5 @@ function applyAmbientTheme(color) {
     // 4. Dynamic Gold Accent
     document.documentElement.style.setProperty('--gold', '#d4af37');
 }
+
+toggleSpyMode(predict());
