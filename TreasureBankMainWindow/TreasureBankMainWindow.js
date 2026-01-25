@@ -24,6 +24,7 @@ function pirateTranslate(key) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
+        'deposit': `Huzzah! Added ${amount} gold to the chest. The haul grows!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
         'standard_mode': `Returning to the clearing, landlubber.`,
         'error': `Belay that! We haven't enough gold for such a venture!`
@@ -61,6 +62,16 @@ document.getElementById('transfer-btn').addEventListener('click', () => {
         speak(pirateTranslate('error'));
     }
 });
+
+function depositGold(amount) {
+    if (amount > 0) {
+        checkingBalance += amount;
+        updateDisplay();
+        speak(pirateTranslate('deposit', amount));
+    } else {
+        speak("Speak up, Captain! How much gold did we find?");
+    }
+}
 
 // Spy Mode Toggle
 function toggleSpyMode() {
@@ -115,7 +126,7 @@ function stopSpyVoice() {
     isMicActive = false;
     mic.stop();
     document.getElementById('status-text').textContent = "Mic: Dormant";
-    speak("The ear is closed, Captain.");
+    speak("System Offline");
 }
 
 mic.onresult = (event) => {
@@ -126,9 +137,16 @@ mic.onresult = (event) => {
 mic.onend = () => { if (isMicActive) mic.start(); };
 
 function handleVoiceCommand(text) {
-    if (text.includes('balance') || text.includes('gold')) speak(pirateTranslate('balance'));
+    function handleVoiceCommand(text) {
+    console.log("Captain says:", text); // Helpful for debugging
+
+    // 1. Check for Balance
+    if (text.includes('balance') || text.includes('gold')) {
+        speak(pirateTranslate('balance'));
+    }
+    
+    // 2. Check for Transfer
     if (text.includes('transfer') || text.includes('move')) {
-        // Simple logic: move it all
         if (checkingBalance > 0) {
             savingsBalance += checkingBalance;
             checkingBalance = 0;
@@ -136,5 +154,22 @@ function handleVoiceCommand(text) {
             speak(pirateTranslate('transfer'));
         }
     }
-    if (text.includes('spy') || text.includes('dark')) toggleSpyMode();
+
+    // 3. NEW: Check for Deposit + Amount
+    if (text.includes('deposit') || text.includes('add')) {
+        // Use Regex to find the first number in the transcript
+        const numbers = text.match(/\d+/); 
+        if (numbers) {
+            const amount = parseInt(numbers[0]);
+            depositGold(amount);
+        } else {
+            speak("Ye forgot to tell me the amount, Captain!");
+        }
+    }
+
+    // 4. Toggle Spy Mode
+    if (text.includes('spy') || text.includes('dark')) {
+        toggleSpyMode();
+    }
+}
 }
