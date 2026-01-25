@@ -145,26 +145,43 @@ socket.onmessage = (event) => {
     }
 };
 
-// Function to handle the specific logic for voice commands
+
 function handleVoiceCommand(command) {
-    if (command.includes('balance')) {
-        const response = pirateTranslate('balance');
-        speak(response);
+    const text = command.toLowerCase();
+    console.log("Processing Pirate Command:", text);
+
+    const balanceKeywords = ['balance', 'gold', 'coins', 'much', 'hold'];
+    if (balanceKeywords.some(key => text.includes(key))) {
+        speak(pirateTranslate('balance'));
+        return; // Exit function so it doesn't trigger multiple commands
     }
     
-    if (command.includes('transfer')) {
+    const transferKeywords = ['transfer', 'move', 'send', 'vault', 'stash'];
+    if (transferKeywords.some(key => text.includes(key))) {
         if (checkingBalance > 0) {
+            
+            // Moves all current checking gold to savings
             const amount = checkingBalance;
             savingsBalance += amount;
             checkingBalance = 0;
+            
             updateDisplay();
             speak(pirateTranslate('transfer'));
+            
+            // Haptic Feedback (Double pulse for success)
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
         } else {
             speak(pirateTranslate('error'));
         }
+        return;
+    }
+
+    const spyKeywords = ['spy', 'invisible', 'dark', 'douse', 'glim'];
+    if (spyKeywords.some(key => text.includes(key))) {
+        toggleSpyMode(); 
+        return;
     }
 }
-
 socket.onopen = () => {
     document.getElementById('connection-status').style.background = '#2ecc71'; // Green
     document.getElementById('status-text').textContent = "Pi Online";
@@ -231,13 +248,35 @@ let adventurerVoice = null;
 
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
-    // Hunt for the deep, rugged voice
-    adventurerVoice = voices.find(voice => 
-        voice.name.includes('UK English Male') || 
-        voice.name.includes('Ireland') ||
-        voice.name.includes('James')
-    );
-    if (!adventurerVoice) adventurerVoice = voices[0];
+    
+    // Specifically hunting for the "David" voice
+    adventurerVoice = voices.find(voice => voice.name.includes('David'));
+
+    // Fallback if David isn't found (like on Mac/Linux)
+    if (!adventurerVoice) {
+        adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
+    }
+}
+
+// Re-hook the event listener
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(message) {
+    window.speechSynthesis.cancel(); // Stop any current speech immediately
+
+    const speech = new SpeechSynthesisUtterance(message);
+    
+    if (adventurerVoice) {
+        speech.voice = adventurerVoice;
+    }
+
+    // Your requested "Deep & Slow" settings
+    speech.pitch = 0.4; 
+    speech.rate = 0.65; 
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
 }
 
 //Tells the browser to load the voices as soon as they are ready
@@ -254,21 +293,3 @@ function pirateTranslate(key) {
     };
     return phrases[key] || key;
 }
-
-function speak(message) {
-    // Stop any current talking so it doesn't overlap
-    window.speechSynthesis.cancel();
-
-    const speech = new SpeechSynthesisUtterance(message);
-    
-    if (adventurerVoice) {
-        speech.voice = adventurerVoice;
-    }
-
-    speech.pitch = 0.5; // Deep pirate growl
-    speech.rate = 0.7;  // Slow pirate drawl
-    speech.volume = 1;
-
-    window.speechSynthesis.speak(speech);
-}
-
