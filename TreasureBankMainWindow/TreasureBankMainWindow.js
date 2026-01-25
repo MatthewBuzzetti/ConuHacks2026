@@ -216,7 +216,7 @@ function stopSpyVoice() {
     isMicActive = false;
     mic.stop();
     document.getElementById('status-text').textContent = "Mic: Dormant";
-    speak("System Offline");
+    speak("Aye Captain");
 }
 
 mic.onresult = (event) => {
