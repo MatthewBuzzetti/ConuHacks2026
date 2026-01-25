@@ -1,7 +1,11 @@
 
 const URL = "https://teachablemachine.withgoogle.com/models/tVizjjPx1/";
 
+window.manualSpyModeOverride = false;
 let model, webcam, maxPredictions;
+window.consecutiveTwoPeopleCount = 0;
+window.consecutiveNotTwoPeopleCount = 0;
+const THRESHOLD_COUNT = 5; // Must detect consistently for 5 frames before toggling
 
 async function init() {
     try {
@@ -34,6 +38,11 @@ async function loop() {
 }
 
 async function predict() {
+
+    if (window.manualSpyModeOverride) {
+        return;
+    }
+
     try {
         const prediction = await model.predict(webcam.canvas);
         
@@ -41,15 +50,23 @@ async function predict() {
         const twoPeopleClass = prediction.find(p => p.className === "2 people");
 
         if (twoPeopleClass && twoPeopleClass.probability > 0.50) {
-            console.log('2 people detected:', twoPeopleClass.probability);
-
-            if (!document.body.classList.contains('spy-mode')) {
-                console.log('Activating spy mode');
+            // Increment "2 people" counter, reset the other
+            window.consecutiveTwoPeopleCount++;
+            window.consecutiveNotTwoPeopleCount = 0;
+            
+            // Only activate spy mode after consistent detection
+            if (window.consecutiveTwoPeopleCount >= THRESHOLD_COUNT && !document.body.classList.contains('spy-mode')) {
+                console.log('Activating spy mode - 2 people detected consistently');
                 toggleSpyMode();
             }
         } else {
-            if (document.body.classList.contains('spy-mode')) {
-                console.log('Deactivating spy mode');
+            // Increment "not 2 people" counter, reset the other
+            window.consecutiveNotTwoPeopleCount++;
+            window.consecutiveTwoPeopleCount = 0;
+            
+            // Only deactivate spy mode after consistent detection
+            if (window.consecutiveNotTwoPeopleCount >= THRESHOLD_COUNT && document.body.classList.contains('spy-mode')) {
+                console.log('👤 Deactivating spy mode - less than 2 people');
                 toggleSpyMode();
             }
         }
