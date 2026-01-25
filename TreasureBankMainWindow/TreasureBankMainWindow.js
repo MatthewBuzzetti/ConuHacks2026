@@ -212,20 +212,62 @@ mic.onend = () => { if (isMicActive) mic.start(); };
 function handleVoiceCommand(text) {
     console.log("Captain says:", text);
 
+    // 1. Check for Balance
     if (text.includes('balance') || text.includes('gold')) {
         speak(pirateTranslate('balance'));
     }
     
-    if (text.includes('transfer') || text.includes('move')) {
-        if (checkingBalance > 0) {
-            savingsBalance += checkingBalance;
-            checkingBalance = 0;
-            updateDisplay();
-            speak(pirateTranslate('transfer'));
+    // 2. Check for Transfer (bidirectional with amounts)
+    else if (text.includes('transfer') || text.includes('move')) {
+        const numbers = text.match(/\d+/);
+        const amount = numbers ? parseInt(numbers[0]) : 0;
+        
+        // Transfer FROM savings TO checking
+        if (text.includes('from savings') || text.includes('from vault')) {
+            if (amount > 0 && savingsBalance >= amount) {
+                savingsBalance -= amount;
+                checkingBalance += amount;
+                updateDisplay();
+                speak(`Arr! Moved ${amount} gold from the vault to the chest, Captain!`);
+            } else if (amount > 0) {
+                speak("Belay that! Not enough gold in the vault!");
+            } else {
+                speak("How much are we moving from the vault, Captain?");
+            }
+        }
+        // Transfer TO savings (from checking)
+        else if (text.includes('to savings') || text.includes('to vault')) {
+            if (amount > 0 && checkingBalance >= amount) {
+                checkingBalance -= amount;
+                savingsBalance += amount;
+                updateDisplay();
+                speak(`Arr! Moved ${amount} gold to the deep vault!`);
+            } else if (amount > 0) {
+                speak(pirateTranslate('error'));
+            } else {
+                speak("How much are we stashing in the vault, Captain?");
+            }
+        }
+        // Default transfer (to savings, all money if no amount)
+        else {
+            if (amount > 0 && checkingBalance >= amount) {
+                checkingBalance -= amount;
+                savingsBalance += amount;
+                updateDisplay();
+                speak(`Arr! Moved ${amount} gold to the vault!`);
+            } else if (!amount && checkingBalance > 0) {
+                savingsBalance += checkingBalance;
+                checkingBalance = 0;
+                updateDisplay();
+                speak(pirateTranslate('transfer'));
+            } else {
+                speak(pirateTranslate('error'));
+            }
         }
     }
 
-    if (text.includes('deposit') || text.includes('add')) {
+    // 3. Check for Deposit + Amount
+    else if (text.includes('deposit') || text.includes('add')) {
         const numbers = text.match(/\d+/); 
         if (numbers) {
             const amount = parseInt(numbers[0]);
@@ -235,7 +277,8 @@ function handleVoiceCommand(text) {
         }
     }
 
-    if (text.includes('withdraw') || text.includes('take')) {
+    // 4. Check for Withdraw + Amount
+    else if (text.includes('withdraw') || text.includes('take')) {
         const numbers = text.match(/\d+/);
         if (numbers) {
             withdrawGold(parseInt(numbers[0]));
@@ -244,7 +287,9 @@ function handleVoiceCommand(text) {
         }
     }
 
-    if (text.includes('spy') || text.includes('dark')) {
+    // 5. Check for Spy Mode Toggle
+    else if (text.includes('spy') || text.includes('dark')) {
+        window.manualSpyModeOverride = !window.manualSpyModeOverride;
         toggleSpyMode();
     }
 }
