@@ -1,11 +1,7 @@
-/* =========================================
-   1. DATA & STATE (The Gold Reserves)
-   ========================================= */
 let checkingBalance = 1250;
 let savingsBalance = 5000;
-let isMicActive = false;
-let adventurerVoice = null;
 
+// 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
 const savingsDisplay = document.getElementById('savings-balance');
 const goldInput = document.getElementById('gold-amount');
@@ -33,7 +29,7 @@ function pirateTranslate(key, val = 0) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
-        'deposit': `Huzzah! Added ${val} gold to the chest. The haul grows!`,
+        'deposit': `Huzzah! Added ${val} gold to the chest!`,
         'withdraw': `Taking ${val} gold from the chest, Captain!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
         'standard_mode': `Returning to the clearing, landlubber.`,
@@ -78,7 +74,7 @@ function withdrawGold(amount) {
     if (amount > 0 && checkingBalance >= amount) {
         checkingBalance -= amount;
         updateDisplay();
-        speak(pirateTranslate('withdraw', amount));
+        goldInput.value = '';
     } else {
         speak(pirateTranslate('error'));
     }
@@ -136,7 +132,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 /* =========================================
-   4. ADAPTIVE UI (The Chameleon/Brightness)
+   CAMERA SENSOR LOGIC (Brightness & Color)
    ========================================= */
 function activateCamouflage(detectedColor) {
     const root = document.querySelector(':root');
