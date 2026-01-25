@@ -1,11 +1,7 @@
-/* =========================================
-   1. DATA & STATE (The Gold Reserves)
-   ========================================= */
 let checkingBalance = 1250;
 let savingsBalance = 5000;
-let isMicActive = false;
-let adventurerVoice = null;
 
+// 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
 const savingsDisplay = document.getElementById('savings-balance');
 const goldInput = document.getElementById('gold-amount');
@@ -78,7 +74,7 @@ function withdrawGold(amount) {
     if (amount > 0 && checkingBalance >= amount) {
         checkingBalance -= amount;
         updateDisplay();
-        speak(pirateTranslate('withdraw', amount));
+        goldInput.value = '';
     } else {
         speak(pirateTranslate('error'));
     }
@@ -136,7 +132,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 /* =========================================
-   4. ADAPTIVE UI (The Chameleon/Brightness)
+   CAMERA SENSOR LOGIC (Brightness & Color)
    ========================================= */
 function activateCamouflage(detectedColor) {
     const root = document.querySelector(':root');
