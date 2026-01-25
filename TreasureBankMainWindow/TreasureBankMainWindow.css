@@ -17,17 +17,25 @@
 
 body {
     font-family: 'Georgia', 'Palatino', serif;
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d4a2d 100%);
-    background-image: 
-        url('https://www.starsportsbet.co.uk/wp-content/uploads/2022/02/treasureisland2.jpg'),
-        linear-gradient(rgba(13, 26, 13, 0.85), rgba(13, 26, 13, 0.85));
-    background-blend-mode: overlay;
+    
+    /* 1. Set the Dynamic Color here (This CAN fade) */
+    background-color: var(--jungle-dark);
+    
+    /* 2. Just the Map Image (No Gradient) */
+    background-image: url('https://www.starsportsbet.co.uk/wp-content/uploads/2022/02/treasureisland2.jpg');
+    
+    /* 3. Blend them together so the color tints the map */
+    background-blend-mode: multiply; /* 'multiply' usually looks better for dark tints than 'overlay' */
+    
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
     color: var(--parchment);
     min-height: 100vh;
     padding: 20px;
+    
+    /* 4. The Transition (Now it will work!) */
+    transition: background-color 2s ease, color 1s ease, filter 4s ease;
 }
 
 /* Spy Mode - Ultra Dark */
