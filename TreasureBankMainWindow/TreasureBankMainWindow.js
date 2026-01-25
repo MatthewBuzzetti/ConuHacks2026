@@ -270,7 +270,7 @@ function speak(message) {
     }
 
     // Your requested "Deep & Slow" settings
-    speech.pitch = 0.4; 
+    speech.pitch = 0.1; 
     speech.rate = 0.85; 
     speech.volume = 1;
 
