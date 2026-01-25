@@ -326,5 +326,3 @@ function applyAmbientTheme(color) {
     // 4. Dynamic Gold Accent
     document.documentElement.style.setProperty('--gold', '#d4af37');
 }
-
-toggleSpyMode(predict());

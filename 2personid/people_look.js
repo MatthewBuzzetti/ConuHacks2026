@@ -16,9 +16,15 @@ async function predict() {
     console.log("2 people class:", twoPeopleClass);
 
     if (twoPeopleClass && twoPeopleClass.probability > 0.50) {
-        console.log("TURNING RED - 2 people detected with probability:", twoPeopleClass.probability);
-        document.body.style.backgroundColor = "red";
+        console.log("ACTIVATING SPY MODE - 2 people detected with probability:", twoPeopleClass.probability);
+
+        if (!document.body.classList.contains('spy-mode')) {
+            toggleSpyMode();
+        }
     } else {
-        document.body.style.backgroundColor = "white";
+        // Deactivate spy mode if it's currently active
+        if (document.body.classList.contains('spy-mode')) {
+            toggleSpyMode();
+        }
     }
 }
