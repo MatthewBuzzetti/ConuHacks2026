@@ -37,8 +37,13 @@ function saveInvestmentData() {
 
 // Function to handle metal selection
 function investInMetal(metal) {
+    // Remove previous selection
+    document.querySelectorAll('.invest-btn').forEach(btn => btn.classList.remove('selected'));
+    
+    // Add selection to clicked button
     selectedMetal = metal;
     const button = event.target;
+    button.classList.add('selected');
     button.style.transform = 'scale(0.95)';
     setTimeout(() => {
         button.style.transform = '';
@@ -105,6 +110,9 @@ function processInvestment() {
     updateBalanceDisplay();
     updateInvestedDisplay();
     
+    // Remove selection highlight
+    document.querySelectorAll('.invest-btn').forEach(btn => btn.classList.remove('selected'));
+    
     amountInput.value = '';
     selectedMetal = null;
 }
@@ -138,7 +146,14 @@ function cashOut(metal) {
     saveInvestmentData();
     updateBalanceDisplay();
     updateInvestedDisplay();
+
+    if (returnAmount > amount) {
+        alert(`You cashed out your ${metal} investment and won $${roundToDecimal(returnAmount - amount, 2)}!`);
+    } else {
+        alert(`You cashed out your ${metal} investment and lost $${roundToDecimal(amount - returnAmount, 2)}. Better luck next time!`);
+    }
 }
+
     
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
