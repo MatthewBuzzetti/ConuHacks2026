@@ -1,12 +1,11 @@
 // screens/TreasureHuntScreen.tsx
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, Animated } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, Animated, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 import { useWebSocket } from '../hooks/useWebSocket';
-import { Image } from 'react-native';
-
+import { useFonts, PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
 
 const { width, height } = Dimensions.get('window');
 
@@ -14,6 +13,11 @@ export const TreasureHuntScreen = () => {
   const { proximity, message, isConnected } = useWebSocket();
   const [treasureFound, setTreasureFound] = useState(false);
   const [goldPulse] = useState(new Animated.Value(1));
+
+  // Load pixel font
+  let [fontsLoaded] = useFonts({
+    PressStart2P_400Regular,
+  });
 
   // Check if treasure is found (proximity reaches 0)
   useEffect(() => {
@@ -50,7 +54,7 @@ export const TreasureHuntScreen = () => {
 
   // Trigger haptic feedback based on proximity
   useEffect(() => {
-    if (treasureFound) return; // Don't vibrate if treasure already found
+    if (treasureFound) return;
     
     if (proximity < 20) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -72,6 +76,10 @@ export const TreasureHuntScreen = () => {
     }
   }, [message, treasureFound]);
 
+  if (!fontsLoaded) {
+    return null; // Show nothing while font loads
+  }
+
   // If treasure is found, show gold victory screen
   if (treasureFound) {
     return (
@@ -79,14 +87,34 @@ export const TreasureHuntScreen = () => {
         colors={['#FFD700', '#FFA500', '#FF8C00']}
         style={styles.container}
       >
+        {/* Pixelated border effect */}
+        <View style={styles.pixelBorder} />
+        
         <Animated.View style={[styles.treasureFoundContainer, { transform: [{ scale: goldPulse }] }]}>
-          <Image source={require('../assets/treasure_found.png')} style={styles.treasureFoundContainer}/>
-          <Text style={styles.treasureFoundTitle}>TREASURE FOUND!</Text>
-          <Text style={styles.treasureFoundSubtitle}>
-            Adding balance to your account...
+          <Image 
+            source={require('../assets/treasurefound.png')} 
+            style={styles.treasureImage}
+            />
+          
+          <Text style={[styles.treasureFoundTitle, { fontFamily: 'PressStart2P_400Regular' }]}>
+            TREASURE{'\n'}FOUND!
           </Text>
+          
+          <Text style={[styles.treasureFoundSubtitle, { fontFamily: 'PressStart2P_400Regular' }]}>
+            Adding coins...
+          </Text>
+          
           <View style={styles.coinsContainer}>
-            <Text style={styles.coinsText}>+$1,250</Text>
+            <Text style={[styles.coinsText, { fontFamily: 'PressStart2P_400Regular' }]}>
+              +1250 🪙
+            </Text>
+          </View>
+          
+          {/* Pixelated sparkles */}
+          <View style={styles.sparklesContainer}>
+            <Text style={styles.sparkle}>✨</Text>
+            <Text style={styles.sparkle}>✨</Text>
+            <Text style={styles.sparkle}>✨</Text>
           </View>
         </Animated.View>
       </LinearGradient>
@@ -110,14 +138,14 @@ export const TreasureHuntScreen = () => {
       return {
         colors: WARM_COLORS,
         emoji: '🌡️',
-        label: 'Getting Warmer...',
+        label: 'GETTING WARM',
         textColor: '#fff',
       };
     } else {
       return {
         colors: COLD_COLORS,
         emoji: '❄️',
-        label: 'Far Away',
+        label: 'FAR AWAY',
         textColor: '#fff',
       };
     }
@@ -130,14 +158,17 @@ export const TreasureHuntScreen = () => {
       colors={theme.colors as any}
       style={styles.container}
     >
+      {/* Pixelated border */}
+      <View style={styles.pixelBorder} />
+      
       {/* Connection Status Indicator */}
       <View style={styles.statusBar}>
         <View style={[
           styles.statusDot,
           { backgroundColor: isConnected ? '#2ecc71' : '#e74c3c' }
         ]} />
-        <Text style={styles.statusText}>
-          {isConnected ? 'Connected' : 'Searching...'}
+        <Text style={[styles.statusText, { fontFamily: 'PressStart2P_400Regular' }]}>
+          {isConnected ? 'ONLINE' : 'OFFLINE'}
         </Text>
       </View>
 
@@ -146,23 +177,27 @@ export const TreasureHuntScreen = () => {
         {/* Emoji Indicator */}
         <Text style={styles.emoji}>{theme.emoji}</Text>
 
-        {/* Distance Display */}
-        <Text style={[styles.distance, { color: theme.textColor }]}>
-          {Math.round(proximity)}
-        </Text>
-        <Text style={[styles.unit, { color: theme.textColor }]}>
-          meters
-        </Text>
+        {/* Distance Display - 8-bit style box */}
+        <View style={styles.distanceBox}>
+          <Text style={[styles.distance, { color: theme.textColor, fontFamily: 'PressStart2P_400Regular' }]}>
+            {Math.round(proximity)}
+          </Text>
+          <Text style={[styles.unit, { color: theme.textColor, fontFamily: 'PressStart2P_400Regular' }]}>
+            METERS
+          </Text>
+        </View>
 
         {/* Status Label */}
-        <Text style={[styles.label, { color: theme.textColor }]}>
+        <Text style={[styles.label, { color: theme.textColor, fontFamily: 'PressStart2P_400Regular' }]}>
           {theme.label}
         </Text>
 
         {/* Message from Laptop */}
         {message && (
           <View style={styles.messageBox}>
-            <Text style={styles.messageText}>🗣️ "{message}"</Text>
+            <Text style={[styles.messageText, { fontFamily: 'PressStart2P_400Regular' }]}>
+              {message}
+            </Text>
           </View>
         )}
       </View>
@@ -170,7 +205,9 @@ export const TreasureHuntScreen = () => {
       {/* Treasure Indicator (shows when very close) */}
       {proximity < 10 && proximity > 0 && (
         <View style={styles.treasureNearby}>
-          <Text style={styles.treasureNearbyText}>🎉 TREASURE NEARBY! 🎉</Text>
+          <Text style={[styles.treasureNearbyText, { fontFamily: 'PressStart2P_400Regular' }]}>
+            TREASURE NEARBY!
+          </Text>
         </View>
       )}
     </LinearGradient>
@@ -183,23 +220,35 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
   },
+  pixelBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderWidth: 8,
+    borderColor: 'rgba(0, 0, 0, 0.3)',
+    borderStyle: 'solid',
+  },
   statusBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 50,
     paddingBottom: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderBottomWidth: 4,
+    borderBottomColor: 'rgba(0, 0, 0, 0.5)',
   },
   statusDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: 16,
+    height: 16,
     marginRight: 8,
   },
   statusText: {
     color: 'white',
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 10,
+    letterSpacing: 2,
   },
   content: {
     flex: 1,
@@ -207,55 +256,69 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emoji: {
-    fontSize: 120,
-    marginBottom: 30,
+    fontSize: 100,
+    marginBottom: 40,
+  },
+  distanceBox: {
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    paddingVertical: 30,
+    paddingHorizontal: 40,
+    borderWidth: 4,
+    borderColor: 'rgba(255, 255, 255, 0.8)',
+    alignItems: 'center',
   },
   distance: {
-    fontSize: 96,
-    fontWeight: 'bold',
+    fontSize: 64,
+    letterSpacing: 4,
   },
   unit: {
-    fontSize: 24,
+    fontSize: 14,
     marginTop: 10,
-    opacity: 0.8,
+    letterSpacing: 3,
   },
   label: {
-    fontSize: 28,
-    fontWeight: '600',
-    marginTop: 20,
+    fontSize: 16,
+    marginTop: 40,
+    letterSpacing: 2,
+    textAlign: 'center',
+    paddingHorizontal: 20,
   },
   messageBox: {
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     padding: 20,
-    borderRadius: 15,
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
     marginTop: 40,
     marginHorizontal: 30,
   },
   messageText: {
     color: 'white',
-    fontSize: 18,
+    fontSize: 10,
     textAlign: 'center',
-    fontStyle: 'italic',
+    lineHeight: 18,
   },
   treasureNearby: {
     position: 'absolute',
-    bottom: 50,
+    bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#f39c12',
+    backgroundColor: '#000',
     padding: 20,
+    borderTopWidth: 4,
+    borderTopColor: '#f39c12',
   },
   treasureNearbyText: {
-    color: 'white',
-    fontSize: 24,
-    fontWeight: 'bold',
+    color: '#f39c12',
+    fontSize: 14,
     textAlign: 'center',
+    letterSpacing: 2,
   },
   treasureImage: {
   width: 200,
   height: 200,
   marginBottom: 30,
-  },
+  resizeMode: 'contain',
+},
   // Treasure Found Styles
   treasureFoundContainer: {
     flex: 1,
@@ -264,37 +327,45 @@ const styles = StyleSheet.create({
     padding: 40,
   },
   treasureFoundEmoji: {
-    fontSize: 150,
-    marginBottom: 30,
+    fontSize: 120,
+    marginBottom: 40,
   },
   treasureFoundTitle: {
-    fontSize: 48,
-    fontWeight: 'bold',
+    fontSize: 28,
     color: '#fff',
     textAlign: 'center',
-    marginBottom: 20,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 5,
+    marginBottom: 30,
+    letterSpacing: 3,
+    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+    textShadowOffset: { width: 4, height: 4 },
+    textShadowRadius: 0,
+    lineHeight: 40,
   },
   treasureFoundSubtitle: {
-    fontSize: 24,
+    fontSize: 12,
     color: '#fff',
     textAlign: 'center',
     marginBottom: 40,
-    opacity: 0.9,
+    letterSpacing: 2,
   },
   coinsContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingVertical: 30,
-    paddingHorizontal: 50,
-    borderRadius: 20,
-    borderWidth: 3,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    paddingVertical: 25,
+    paddingHorizontal: 40,
+    borderWidth: 4,
     borderColor: '#fff',
   },
   coinsText: {
-    fontSize: 56,
-    fontWeight: 'bold',
+    fontSize: 24,
     color: '#fff',
+    letterSpacing: 2,
+  },
+  sparklesContainer: {
+    flexDirection: 'row',
+    marginTop: 30,
+    gap: 20,
+  },
+  sparkle: {
+    fontSize: 30,
   },
 });
