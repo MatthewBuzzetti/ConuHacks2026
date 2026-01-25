@@ -247,13 +247,42 @@ mic.onend = () => {
 let adventurerVoice = null;
 
 function loadVoices() {
+    function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     
-    adventurerVoice = voices.find(voice => voice.name.includes('Moira'));
-
-    if (!adventurerVoice) {
-        adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
+    // Priority list for Irish/pirate-sounding voices
+    const voicePreferences = [
+        'en-IE',           // Irish English (best)
+        'Moira',           // Irish voice name
+        'Connor',          // Irish male voice
+        'en-GB',           // UK English (close to Irish)
+        'Daniel',          // Windows UK voice
+        'James',           // Australian (rough sound)
+        'George'           // UK voice
+    ];
+    
+    for (let pref of voicePreferences) {
+        adventurerVoice = voices.find(voice => 
+            voice.lang === pref || voice.name.includes(pref)
+        );
+        if (adventurerVoice) {
+            console.log(`✓ Using: ${adventurerVoice.name} (${adventurerVoice.lang})`);
+            break;
+        }
     }
+    
+    // Last resort fallback
+    if (!adventurerVoice) {
+        adventurerVoice = voices[0];
+        console.log('⚠ Using default voice:', adventurerVoice.name);
+    }
+    
+    // Log all voices for debugging
+    console.log('\nAll available voices:');
+    voices.forEach((v, i) => {
+        console.log(`${i}. ${v.name} (${v.lang})`);
+    });
+}
 }
 
 // Re-hook the event listener
