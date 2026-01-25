@@ -4,13 +4,14 @@ import { View, Text, StyleSheet, Dimensions, Animated, Image, TouchableOpacity }
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
-import { useWebSocket } from '../hooks/useWebSocket';
 import { useFonts, PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
-
+import { useProximityEstimate } from '../hooks/useProximityEstimate';
 const { width, height } = Dimensions.get('window');
 
 export const TreasureHuntScreen = () => {
-  const { proximity, message, isConnected } = useWebSocket();
+const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
+  const [message, setMessage] = useState('');
+  const [isConnected, setIsConnected] = useState(true);
   const [treasureFound, setTreasureFound] = useState(false);
   const [goldPulse] = useState(new Animated.Value(1));
   const [totalCoins, setTotalCoins] = useState(0);
@@ -21,41 +22,56 @@ export const TreasureHuntScreen = () => {
     PressStart2P_400Regular,
   });
 
-  // Check if treasure is found (proximity reaches 0)
+  // Add message generation based on proximity
   useEffect(() => {
-    if (proximity === 0 && !treasureFound) {
-      setTreasureFound(true);
-      
-      // Add coins to total
-      setTotalCoins(prev => prev + COINS_PER_TREASURE);
-      
-      // Strong success vibration pattern
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      
-      // Victory announcement
-      Speech.speak("You found the treasure! Adding balance to your account, Captain!", {
-        language: 'en-US',
-        pitch: 1.2,
-        rate: 0.85,
-      });
-
-      // Pulsing animation for treasure screen
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(goldPulse, {
-            toValue: 1.1,
-            duration: 800,
-            useNativeDriver: true,
-          }),
-          Animated.timing(goldPulse, {
-            toValue: 1,
-            duration: 800,
-            useNativeDriver: true,
-          }),
-        ])
-      ).start();
+    if (proximity < 10) {
+      setMessage("Treasure is right here, Captain!");
+    } else if (proximity < 20) {
+      setMessage("You're burning up!");
+    } else if (proximity < 50) {
+      setMessage("Getting warmer...");
+    } else if (proximity < 80) {
+      setMessage("You're cold, Captain");
+    } else {
+      setMessage("The treasure is far away");
     }
-  }, [proximity, treasureFound]);
+  }, [proximity]);
+
+  useEffect(() => {
+  if (proximity === 0 && !treasureFound) {
+    setTreasureFound(true);
+    pauseHunt(); // Pause the auto-decrease
+    
+    // Add coins to total
+    setTotalCoins(prev => prev + COINS_PER_TREASURE);
+    
+    // Strong success vibration pattern
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    
+    // Victory announcement
+    Speech.speak("You found the treasure! Adding balance to your account, Captain!", {
+      language: 'en-US',
+      pitch: 1.2,
+      rate: 0.85,
+    });
+
+    // Pulsing animation for treasure screen
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(goldPulse, {
+          toValue: 1.1,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+        Animated.timing(goldPulse, {
+          toValue: 1,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }
+}, [proximity, treasureFound]);
 
   // Trigger haptic feedback based on proximity
   useEffect(() => {
@@ -83,13 +99,14 @@ export const TreasureHuntScreen = () => {
 
   // Reset function for hunting more treasure
   const resetTreasureHunt = () => {
-    setTreasureFound(false);
-    Speech.speak("Starting a new treasure hunt, Captain!", {
-      language: 'en-US',
-      pitch: 1.0,
-      rate: 0.9,
-    });
-  };
+  setTreasureFound(false);
+  resetHunt(); // Reset proximity back to 100
+  Speech.speak("Starting a new treasure hunt, Captain!", {
+    language: 'en-US',
+    pitch: 1.0,
+    rate: 0.9,
+  });
+};
 
   if (!fontsLoaded) {
     return null; // Show nothing while font loads
