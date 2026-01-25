@@ -1,7 +1,7 @@
 // 1. Initialize Balances from Storage (or use defaults)
-let checkingBalance = parseFloat(localStorage.getItem('treasureBankBalance')) || 1250;
-let savingsBalance = parseFloat(localStorage.getItem('treasureBankSavings')) || 5000;
-let coinsBalance = parseFloat(localStorage.getItem('treasureBankCoins')) || 100;
+let checkingBalance = Math.round(parseFloat(localStorage.getItem('treasureBankBalance')), 2) || 1250;
+let savingsBalance = Math.round(parseFloat(localStorage.getItem('treasureBankSavings')), 2) || 5000;
+let coinsBalance = Math.round(parseFloat(localStorage.getItem('treasureBankCoins')), 2) || 100;
 
 // 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
