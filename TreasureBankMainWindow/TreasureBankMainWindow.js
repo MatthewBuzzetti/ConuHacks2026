@@ -228,7 +228,7 @@ function stopSpyVoice() {
     isMicActive = false; 
     mic.stop(); // This triggers the 'onend' event
     document.getElementById('status-text').textContent = "Mic: Dormant";
-    speak("The ear is closed, Captain. System offline.");
+    speak("System offline.");
 }
 
 //The Updated Watchdog Timer
@@ -249,10 +249,8 @@ let adventurerVoice = null;
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     
-    // Specifically hunting for the "David" voice
-    adventurerVoice = voices.find(voice => voice.name.includes('David'));
+    adventurerVoice = voices.find(voice => voice.name.includes('James'));
 
-    // Fallback if David isn't found (like on Mac/Linux)
     if (!adventurerVoice) {
         adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
     }
@@ -273,7 +271,7 @@ function speak(message) {
 
     // Your requested "Deep & Slow" settings
     speech.pitch = 0.4; 
-    speech.rate = 0.65; 
+    speech.rate = 0.85; 
     speech.volume = 1;
 
     window.speechSynthesis.speak(speech);
