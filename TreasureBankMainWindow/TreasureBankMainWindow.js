@@ -1,6 +1,7 @@
+// 1. Initialize Balances from Storage (or use defaults)
 let checkingBalance = parseFloat(localStorage.getItem('treasureBankBalance')) || 1250;
-let savingsBalance = 5000;
-let coinsBalance = 100;
+let savingsBalance = parseFloat(localStorage.getItem('treasureBankSavings')) || 5000;
+let coinsBalance = parseFloat(localStorage.getItem('treasureBankCoins')) || 100;
 
 // 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
@@ -62,12 +63,16 @@ function speak(message) {
    ========================================= */
 
 function updateDisplay() {
-    // SAVE the balance every time the display updates
+    // SAVE all balances to storage
     localStorage.setItem('treasureBankBalance', checkingBalance);
+    localStorage.setItem('treasureBankSavings', savingsBalance);
+    localStorage.setItem('treasureBankCoins', coinsBalance);
     
+    // Update the screen text
     checkingDisplay.textContent = checkingBalance.toLocaleString();
     savingsDisplay.textContent = savingsBalance.toLocaleString();
     coinsDisplay.textContent = coinsBalance.toLocaleString();
+    
     updateInvestmentBalance();
 }
 
