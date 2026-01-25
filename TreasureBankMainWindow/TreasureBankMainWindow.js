@@ -15,8 +15,13 @@ const goldInput = document.getElementById('gold-amount');
    ========================================= */
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
-    adventurerVoice = voices.find(voice => voice.name.includes('David')) || voices[0];
+    adventurerVoice = voices.find(voice => voice.lang === 'en-IE' || voice.name.includes('Ireland')) 
+                     || voices.find(voice => voice.name.includes('David')) 
+                     || voices[0];
+
+    console.log("Active Pirate Voice:", adventurerVoice ? adventurerVoice.name : "None");
 }
+
 window.speechSynthesis.onvoiceschanged = loadVoices;
 loadVoices();
 
@@ -36,7 +41,7 @@ function speak(message) {
     window.speechSynthesis.cancel();
     const speech = new SpeechSynthesisUtterance(message);
     if (adventurerVoice) speech.voice = adventurerVoice;
-    speech.pitch = 0.4; // David's Deep Growl
+    speech.pitch = 0.4; 
     speech.rate = 0.65; 
     window.speechSynthesis.speak(speech);
 }
@@ -114,7 +119,10 @@ function adjustBrightness(val) {
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = new Recognition();
 mic.continuous = true;
-mic.lang = 'en-US';
+
+// This is set to English (Ireland)
+mic.lang = 'en-IE'; 
+mic.interimResults = false;
 
 function startSpyVoice() {
     isMicActive = true;
@@ -155,7 +163,7 @@ function handleVoiceCommand(text) {
         }
     }
 
-    // 3. NEW: Check for Deposit + Amount
+    // 3.Check for Deposit + Amount
     if (text.includes('deposit') || text.includes('add')) {
         // Use Regex to find the first number in the transcript
         const numbers = text.match(/\d+/); 
