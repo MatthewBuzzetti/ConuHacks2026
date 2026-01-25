@@ -27,10 +27,12 @@ export const useWebSocket = () => {
     // Connect to laptop's Flask server
     console.log('📱 Connecting to:', getServerUrl());
     const socket = io(getServerUrl(), {
-      transports: ['websocket'],
-      reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionAttempts: 5,
+    transports: ['polling', 'websocket'],  // Try polling first
+    reconnection: true,
+    reconnectionDelay: 1000,
+    reconnectionAttempts: 10,
+    timeout: 60000,  // 60 second timeout
+    upgrade: true,  // Allow upgrading to websocket
     });
 
     socketRef.current = socket;
