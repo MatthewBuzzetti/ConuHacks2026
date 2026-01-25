@@ -6,12 +6,12 @@ import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 import { useFonts, PressStart2P_400Regular } from '@expo-google-fonts/press-start-2p';
 import { useProximityEstimate } from '../hooks/useProximityEstimate';
+import { config, getServerUrl } from '../config';
+
 const { width, height } = Dimensions.get('window');
 
 export const TreasureHuntScreen = () => {
-const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
-  const [message, setMessage] = useState('');
-  const [isConnected, setIsConnected] = useState(true);
+  const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
   const [treasureFound, setTreasureFound] = useState(false);
   const [goldPulse] = useState(new Animated.Value(1));
   const [totalCoins, setTotalCoins] = useState(0);
@@ -22,56 +22,41 @@ const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
     PressStart2P_400Regular,
   });
 
-  // Add message generation based on proximity
   useEffect(() => {
-    if (proximity < 10) {
-      setMessage("Treasure is right here, Captain!");
-    } else if (proximity < 20) {
-      setMessage("You're burning up!");
-    } else if (proximity < 50) {
-      setMessage("Getting warmer...");
-    } else if (proximity < 80) {
-      setMessage("You're cold, Captain");
-    } else {
-      setMessage("The treasure is far away");
+    if (proximity === 0 && !treasureFound) {
+      setTreasureFound(true);
+      pauseHunt(); // Pause the auto-decrease
+      
+      // Add coins to total
+      setTotalCoins(prev => prev + COINS_PER_TREASURE);
+      
+      // Strong success vibration pattern
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      
+      // Victory announcement
+      Speech.speak("You found the treasure! Adding balance to your account, Captain!", {
+        language: 'en-US',
+        pitch: 1.2,
+        rate: 0.85,
+      });
+
+      // Pulsing animation for treasure screen
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(goldPulse, {
+            toValue: 1.1,
+            duration: 800,
+            useNativeDriver: true,
+          }),
+          Animated.timing(goldPulse, {
+            toValue: 1,
+            duration: 800,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
     }
-  }, [proximity]);
-
-  useEffect(() => {
-  if (proximity === 0 && !treasureFound) {
-    setTreasureFound(true);
-    pauseHunt(); // Pause the auto-decrease
-    
-    // Add coins to total
-    setTotalCoins(prev => prev + COINS_PER_TREASURE);
-    
-    // Strong success vibration pattern
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    
-    // Victory announcement
-    Speech.speak("You found the treasure! Adding balance to your account, Captain!", {
-      language: 'en-US',
-      pitch: 1.2,
-      rate: 0.85,
-    });
-
-    // Pulsing animation for treasure screen
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(goldPulse, {
-          toValue: 1.1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(goldPulse, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
-  }
-}, [proximity, treasureFound]);
+  }, [proximity, treasureFound]);
 
   // Trigger haptic feedback based on proximity
   useEffect(() => {
@@ -86,27 +71,53 @@ const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
     }
   }, [proximity, treasureFound]);
 
-  // Speak messages when they change
-  useEffect(() => {
-    if (message && !treasureFound) {
-      Speech.speak(message, {
+  // Reset function for hunting more treasure
+  const resetTreasureHunt = () => {
+    setTreasureFound(false);
+    resetHunt(); // Reset proximity back to 100
+    Speech.speak("Starting a new treasure hunt, Captain!", {
+      language: 'en-US',
+      pitch: 1.0,
+      rate: 0.9,
+    });
+  };
+
+  // Collect coins to banking account
+  const collectCoins = async () => {
+    try {
+      const response = await fetch(getServerUrl() + '/collect-coins/' + totalCoins, {
+        method: 'POST'
+      });
+      
+      if (response.ok) {
+        Speech.speak(`Transferring ${totalCoins} gold coins to your checking account, Captain!`, {
+          language: 'en-US',
+          pitch: 1.0,
+          rate: 0.9,
+        });
+        
+        // Show success message
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        
+        // Reset total coins after collection
+        setTotalCoins(0);
+        
+      } else {
+        Speech.speak("Transfer failed, Captain. Try again!", {
+          language: 'en-US',
+          pitch: 1.0,
+          rate: 0.9,
+        });
+      }
+    } catch (error) {
+      console.error('Collection error:', error);
+      Speech.speak("Connection error, Captain!", {
         language: 'en-US',
         pitch: 1.0,
         rate: 0.9,
       });
     }
-  }, [message, treasureFound]);
-
-  // Reset function for hunting more treasure
-  const resetTreasureHunt = () => {
-  setTreasureFound(false);
-  resetHunt(); // Reset proximity back to 100
-  Speech.speak("Starting a new treasure hunt, Captain!", {
-    language: 'en-US',
-    pitch: 1.0,
-    rate: 0.9,
-  });
-};
+  };
 
   if (!fontsLoaded) {
     return null; // Show nothing while font loads
@@ -151,6 +162,18 @@ const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
               {totalCoins} 🪙
             </Text>
           </View>
+
+          {/* Collect Button */}
+          {totalCoins > 0 && (
+            <TouchableOpacity 
+              style={styles.collectButton}
+              onPress={collectCoins}
+            >
+              <Text style={[styles.collectButtonText, { fontFamily: 'PressStart2P_400Regular' }]}>
+                COLLECT{'\n'}COINS
+              </Text>
+            </TouchableOpacity>
+          )}
 
           {/* Hunt More Button */}
           <TouchableOpacity 
@@ -218,10 +241,10 @@ const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
       <View style={styles.statusBar}>
         <View style={[
           styles.statusDot,
-          { backgroundColor: isConnected ? '#2ecc71' : '#e74c3c' }
+          { backgroundColor: '#2ecc71' }
         ]} />
         <Text style={[styles.statusText, { fontFamily: 'PressStart2P_400Regular' }]}>
-          {isConnected ? 'ONLINE' : 'OFFLINE'}
+          ONLINE
         </Text>
       </View>
 
@@ -256,15 +279,6 @@ const { proximity, resetHunt, pauseHunt } = useProximityEstimate();
         <Text style={[styles.label, { color: theme.textColor, fontFamily: 'PressStart2P_400Regular' }]}>
           {theme.label}
         </Text>
-
-        {/* Message from Laptop */}
-        {message && (
-          <View style={styles.messageBox}>
-            <Text style={[styles.messageText, { fontFamily: 'PressStart2P_400Regular' }]}>
-              {message}
-            </Text>
-          </View>
-        )}
       </View>
 
       {/* Treasure Indicator (shows when very close) */}
@@ -363,20 +377,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 20,
   },
-  messageBox: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    padding: 20,
-    borderWidth: 3,
-    borderColor: 'rgba(255, 255, 255, 0.6)',
-    marginTop: 40,
-    marginHorizontal: 30,
-  },
-  messageText: {
-    color: 'white',
-    fontSize: 10,
-    textAlign: 'center',
-    lineHeight: 18,
-  },
   treasureNearby: {
     position: 'absolute',
     bottom: 0,
@@ -457,13 +457,28 @@ const styles = StyleSheet.create({
     color: '#fff',
     letterSpacing: 2,
   },
+  collectButton: {
+    backgroundColor: '#2ecc71',
+    paddingVertical: 20,
+    paddingHorizontal: 30,
+    borderWidth: 4,
+    borderColor: '#27ae60',
+    marginTop: 15,
+  },
+  collectButtonText: {
+    fontSize: 14,
+    color: '#fff',
+    textAlign: 'center',
+    letterSpacing: 2,
+    lineHeight: 22,
+  },
   huntMoreButton: {
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
     paddingVertical: 20,
     paddingHorizontal: 30,
     borderWidth: 4,
     borderColor: '#fff',
-    marginTop: 30,
+    marginTop: 15,
   },
   huntMoreText: {
     fontSize: 14,

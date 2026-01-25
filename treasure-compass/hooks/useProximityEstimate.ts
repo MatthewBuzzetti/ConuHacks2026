@@ -5,7 +5,7 @@ import { config, getServerUrl } from '../config';
 export const useProximityEstimate = () => {
   const [baseProximity, setBaseProximity] = useState(100);
   const [displayProximity, setDisplayProximity] = useState(100);
-  const [isHunting, setIsHunting] = useState(true); // Add this
+  const [isHunting, setIsHunting] = useState(true);
 
   // Gradually decrease base proximity over time (simulates walking toward treasure)
   useEffect(() => {
@@ -25,8 +25,8 @@ export const useProximityEstimate = () => {
 
   // Add small random fluctuations around the base proximity
   useEffect(() => {
-    // Add random variation of ±5 around base proximity
     const fluctuateInterval = setInterval(() => {
+      // Add random variation of ±5 around base proximity
       const variation = Math.floor(Math.random() * 11) - 5; // -5 to +5
       const fluctuated = baseProximity + variation;
       
