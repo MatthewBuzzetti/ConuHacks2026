@@ -49,25 +49,6 @@ function speak(message) {
 /* =========================================
    3. CORE BANKING LOGIC
    ========================================= */
-function updateDisplay() {
-    checkingDisplay.textContent = checkingBalance.toLocaleString();
-    savingsDisplay.textContent = savingsBalance.toLocaleString();
-}
-
-// Transfer Logic
-document.getElementById('transfer-btn').addEventListener('click', () => {
-    const amount = parseInt(goldInput.value);
-    if (amount > 0 && checkingBalance >= amount) {
-        checkingBalance -= amount;
-        savingsBalance += amount;
-        updateDisplay();
-        goldInput.value = '';
-        speak(pirateTranslate('transfer'));
-    } else {
-        speak(pirateTranslate('error'));
-    }
-});
-
 function depositGold(amount) {
     if (amount > 0) {
         checkingBalance += amount;
@@ -85,6 +66,38 @@ function withdrawGold(amount) {
         speak(pirateTranslate('error'));
     }
 }
+
+// THIS IS THE KEY: Wait for the HTML to load before wiring the buttons
+window.addEventListener('DOMContentLoaded', () => {
+    
+    // Wire the Deposit Button
+    document.getElementById('deposit-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        depositGold(amount);
+        document.getElementById('gold-amount').value = '';
+    });
+
+    // Wire the Withdraw Button
+    document.getElementById('withdraw-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        withdrawGold(amount);
+        document.getElementById('gold-amount').value = '';
+    });
+
+    // Wire the Transfer Button
+    document.getElementById('transfer-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        if (amount > 0 && checkingBalance >= amount) {
+            checkingBalance -= amount;
+            savingsBalance += amount;
+            updateDisplay();
+            document.getElementById('gold-amount').value = '';
+            speak(pirateTranslate('transfer'));
+        } else {
+            speak(pirateTranslate('error'));
+        }
+    });
+});
 
 // Spy Mode Toggle
 function toggleSpyMode() {
@@ -157,7 +170,6 @@ mic.onresult = (event) => {
 mic.onend = () => { if (isMicActive) mic.start(); };
 
 function handleVoiceCommand(text) {
-    function handleVoiceCommand(text) {
     console.log("Captain says:", text); // Helpful for debugging
 
     // 1. Check for Balance
@@ -175,7 +187,7 @@ function handleVoiceCommand(text) {
         }
     }
 
-    // 3.Check for Deposit + Amount
+    // 3. Check for Deposit + Amount
     if (text.includes('deposit') || text.includes('add')) {
         const numbers = text.match(/\d+/); 
         if (numbers) {
@@ -186,6 +198,7 @@ function handleVoiceCommand(text) {
         }
     }
 
+    // 4. Check for Withdraw + Amount
     if (text.includes('withdraw') || text.includes('take')) {
         const numbers = text.match(/\d+/);
         if (numbers) {
@@ -195,8 +208,8 @@ function handleVoiceCommand(text) {
         }
     }
 
+    // 5. Check for Spy Mode Toggle
     if (text.includes('spy') || text.includes('dark')) {
         toggleSpyMode();
     }
-}
 }
