@@ -33,7 +33,7 @@ function pirateTranslate(key, val = 0) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
-        'deposit': `Huzzah! Added ${val} gold to the chest. The haul grows!`,
+        'deposit': `Huzzah! Added ${val} gold to the chest!`,
         'withdraw': `Taking ${val} gold from the chest, Captain!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
         'standard_mode': `Returning to the clearing, landlubber.`,
