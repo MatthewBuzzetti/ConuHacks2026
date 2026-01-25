@@ -172,7 +172,15 @@ function toggleSpyMode() {
 }
 
 document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === 's') toggleSpyMode();
+    if (event.key.toLowerCase() === 's') {
+        window.manualSpyModeOverride = true;
+        toggleSpyMode();
+        
+        // Re-enable camera control after 5 seconds
+        setTimeout(() => {
+            window.manualSpyModeOverride = false;
+        }, 30000);  // <-- Change this number
+    }
 });
 
 /* =========================================
@@ -300,7 +308,7 @@ function handleVoiceCommand(text) {
    ========================================= */
 
 function receiveTreasureCoins(amount) {
-    console.log(`💰 Received ${amount} coins from treasure hunt!`);
+    console.log(`Received ${amount} coins from treasure hunt!`);
     
     // Add directly to coins balance (wallet)
     coinsBalance += amount;
@@ -338,7 +346,7 @@ function setupTreasureHuntIntegration() {
             
             if (data.total > lastTotalCoins) {
                 const newCoins = data.total - lastTotalCoins;
-                console.log(`✨ New treasure found! ${newCoins} coins`);
+                console.log(`New treasure found! ${newCoins} coins`);
                 receiveTreasureCoins(newCoins);
                 lastTotalCoins = data.total;
             }

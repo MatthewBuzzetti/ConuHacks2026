@@ -38,22 +38,43 @@ body {
     transition: background-color 2s ease, color 1s ease, filter 4s ease;
 }
 
-/* Spy Mode - Ultra Dark */
+
 body.spy-mode {
     background: #000;
     background-image: none;
 }
 
-body.spy-mode * {
-    opacity: 0.3;
-    transition: opacity 0.5s ease;
+/* Make most elements nearly invisible */
+body.spy-mode .chests-container,
+body.spy-mode .transaction-controls,
+body.spy-mode #deposit-btn,
+body.spy-mode #withdraw-btn,
+body.spy-mode #transfer-btn,
+body.spy-mode #gold-amount {
+    opacity: 0.0;
+    transition: opacity 0.4s ease;
 }
 
+/* Keep header elements visible */
 body.spy-mode header,
-body.spy-mode #voice-companion,
-body.spy-mode #activate-mic-btn,
-body.spy-mode #deactivate-mic-btn {
+body.spy-mode .status-bar,
+body.spy-mode h1,
+body.spy-mode .greeting {
     opacity: 0.8;
+}
+
+/* Keep "Expedition Actions" title visible */
+body.spy-mode .actions-panel h3 {
+    opacity: 0.8;
+}
+
+body.spy-mode #voice-companion {
+    opacity: 0.8;
+}
+
+body.spy-mode button#activate-mic-btn,
+body.spy-mode button#deactivate-mic-btn {
+    opacity: 1.0 !important;
 }
 
 /* Header Styling */

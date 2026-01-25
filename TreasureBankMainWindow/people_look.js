@@ -5,7 +5,7 @@ window.manualSpyModeOverride = false;
 let model, webcam, maxPredictions;
 window.consecutiveTwoPeopleCount = 0;
 window.consecutiveNotTwoPeopleCount = 0;
-const THRESHOLD_COUNT = 5; // Must detect consistently for 5 frames before toggling
+const THRESHOLD_COUNT = 20; 
 
 async function init() {
     try {
