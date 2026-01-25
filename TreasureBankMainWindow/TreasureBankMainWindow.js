@@ -110,6 +110,7 @@ window.addEventListener('DOMContentLoaded', () => {
             speak(pirateTranslate('error'));
         }
     });
+    initAmbientSensor();
 });
 
 // Spy Mode Toggle
@@ -225,4 +226,121 @@ function handleVoiceCommand(text) {
     if (text.includes('spy') || text.includes('dark')) {
         toggleSpyMode();
     }
+}
+/* =========================================
+   5. AUTOMATIC CAMERA SENSORS (Brightness & Color)
+   ========================================= */
+let sensorInterval;
+let isSensorActive = false;
+let currentScreenBrightness = 1.0; 
+
+async function initAmbientSensor() {
+    if (isSensorActive) return;
+
+    // Uses the hidden <video> element already in your HTML
+    const video = document.getElementById('ambient-video');
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'user' } 
+        });
+        
+        video.srcObject = stream;
+        
+        if (sensorInterval) clearInterval(sensorInterval);
+        sensorInterval = setInterval(scanEnvironment, 2000); 
+        isSensorActive = true;
+        
+    } catch (err) {
+        console.warn("Auto-start blocked. Waiting for user interaction.");
+    }
+}
+
+// Fallback: If browser blocked auto-start, start on first click
+document.body.addEventListener('click', () => {
+    if (!isSensorActive) initAmbientSensor();
+}, { once: true });
+
+function scanEnvironment() {
+    const video = document.getElementById('ambient-video');
+    const canvas = document.getElementById('sensor-canvas');
+    
+    if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+
+    const ctx = canvas.getContext('2d');
+    canvas.width = 100; 
+    canvas.height = 100;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // 1. Brightness Logic (Inverse)
+    const brightness = calculateAverageBrightness(ctx, canvas.width, canvas.height);
+    applyInverseBrightness(brightness);
+
+    // 2. Color Logic (Background Hue)
+    const avgColor = calculateAverageColor(ctx, canvas.width, canvas.height);
+    applyAmbientTheme(avgColor);
+}
+
+function calculateAverageBrightness(ctx, width, height) {
+    const data = ctx.getImageData(0, 0, width, height).data;
+    let colorSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+        // Average of R, G, B
+        colorSum += Math.floor((data[i] + data[i + 1] + data[i + 2]) / 3);
+    }
+    return Math.floor(colorSum / (width * height));
+}
+
+function applyInverseBrightness(cameraBrightness) {
+    let normalizedLevel = cameraBrightness / 255;
+    
+    // Logic: Dark Room -> Bright Screen (1.8) | Bright Room -> Dim Screen (0.8)
+    let targetBrightness = 1.8 - (normalizedLevel * 0.8);
+    targetBrightness = Math.max(0.8, targetBrightness);
+    
+    // Smoothing: Weighted average to prevent flickering
+    currentScreenBrightness = currentScreenBrightness + (targetBrightness - currentScreenBrightness) * 0.1;
+    
+    document.body.style.filter = `brightness(${currentScreenBrightness})`;
+}
+
+function calculateAverageColor(ctx, width, height) {
+    const data = ctx.getImageData(0, 0, width, height).data;
+    let rSum = 0, gSum = 0, bSum = 0;
+    const pixelCount = width * height;
+    
+    for (let i = 0; i < data.length; i += 4) {
+        rSum += data[i];
+        gSum += data[i + 1];
+        bSum += data[i + 2];
+    }
+    
+    return { 
+        r: Math.floor(rSum / pixelCount), 
+        g: Math.floor(gSum / pixelCount), 
+        b: Math.floor(bSum / pixelCount) 
+    };
+}
+
+function applyAmbientTheme(color) {
+    // 1. Define the Intensity Factors
+    const darkFactor = 0.7;  // Background (Very Dark)
+    const lightFactor = 0.5; // UI Elements (Brighter/Visible)
+
+    // 2. Calculate the "Dark" Color (For Body Background)
+    const r = Math.floor(color.r * darkFactor);
+    const g = Math.floor(color.g * darkFactor);
+    const b = Math.floor(color.b * darkFactor);
+    
+    document.documentElement.style.setProperty('--jungle-dark', `rgb(${r}, ${g}, ${b})`);
+
+    // 3. Calculate the "Light" Color (For Chests & Borders)
+    const lr = Math.floor(color.r * lightFactor);
+    const lg = Math.floor(color.g * lightFactor);
+    const lb = Math.floor(color.b * lightFactor);
+
+    document.documentElement.style.setProperty('--jungle-light', `rgb(${lr}, ${lg}, ${lb})`);
+    
+    // 4. Dynamic Gold Accent
+    document.documentElement.style.setProperty('--gold', '#d4af37');
 }
