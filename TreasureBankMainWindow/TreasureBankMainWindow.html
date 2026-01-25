@@ -1,20 +1,29 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Bank | Explorer's Ledger</title>
+    
+    <link rel="stylesheet" href="TreasureBankMainWindow.css">
+</head>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Treasure Bank | Explorer's Ledger</title>
-    <link rel="stylesheet" href="TreasureBankMainWindow.css">
-</head>
+    </head>
 <body class="theme-jungle">
 
     <header>
         <div class="status-bar">
-            <span id="environment-tag">Treasure Island</span>
+            <span id="environment-tag"> Treasure Island</span>
             <span id="mode-tag">Mode: Standard</span>
         </div>
         <h1>Explorer's Ledger</h1>
         <p class="greeting">Welcome back, Captain.</p>
+        <div id="connection-status" style="width: 15px; height: 15px; background: red; border-radius: 50%; display: inline-block;"></div>
+<span id="status-text">Pi Offline</span>
     </header>
 
     <main>
@@ -57,22 +66,18 @@
                 </div>
             </div>
         </section>
-
-        <section class="simulator-panel" style="margin-top: 20px; text-align: center;">
-            <h4>Sensor Simulator (Pi Link)</h4>
-            <div class="button-group">
-                <button onclick="activateCamouflage('#4a0000')" style="background: #ff4d4d;">Red Flora</button>
-                <button onclick="activateCamouflage('#002b4a')" style="background: #4d94ff;">Deep Water</button>
-                <button onclick="activateCamouflage('#0d1a0d')" style="background: #2ecc71;">Standard Jungle</button>
-            </div>
-        </section>
     </main>
 
     <footer>
         <div id="voice-companion">
-            <p><em>"The jungle is quiet, Captain. Ready for orders."</em></p>
+            <p><em>“The jungle is quiet, Captain. Ready for orders.”</em></p>
         </div>
     </footer>
+    </footer>
+    <div style="display: none;">
+    <video id="ambient-video" autoplay playsinline></video>
+    <canvas id="sensor-canvas"></canvas>
+</div>
     <script src="TreasureBankMainWindow.js"></script>
 </body>
 </html>
