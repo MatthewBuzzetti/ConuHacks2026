@@ -126,30 +126,31 @@ export const TreasureHuntScreen = () => {
   const WARM_COLORS: string[] = ['#f39c12', '#e67e22'];
   const COLD_COLORS: string[] = ['#3498db', '#2980b9'];
 
-  const getTheme = () => {
-    if (proximity < 20) {
-      return {
-        colors: HOT_COLORS,
-        emoji: '🔥',
-        label: 'BURNING UP!',
-        textColor: '#fff',
-      };
-    } else if (proximity < 50) {
-      return {
-        colors: WARM_COLORS,
-        emoji: '🌡️',
-        label: 'GETTING WARM',
-        textColor: '#fff',
-      };
-    } else {
-      return {
-        colors: COLD_COLORS,
-        emoji: '❄️',
-        label: 'FAR AWAY',
-        textColor: '#fff',
-      };
-    }
-  };
+  const getTheme = (): {
+  colors: string[];
+  label: string;
+  textColor: string;
+  } => {
+  if (proximity < 20) {
+    return {
+      colors: HOT_COLORS,
+      label: 'BURNING UP!',
+      textColor: '#fff',
+    };
+  } else if (proximity < 50) {
+    return {
+      colors: WARM_COLORS,
+      label: 'GETTING WARM',
+      textColor: '#fff',
+    };
+  } else {
+    return {
+      colors: COLD_COLORS,
+      label: 'FAR AWAY',
+      textColor: '#fff',
+    };
+  }
+};
 
   const theme = getTheme();
 
@@ -174,8 +175,9 @@ export const TreasureHuntScreen = () => {
 
       {/* Main Content */}
       <View style={styles.content}>
-        {/* Emoji Indicator */}
-        <Text style={styles.emoji}>{theme.emoji}</Text>
+        {/* Treasure Map Image */}
+        <Image source={require('../assets/treasuremap.png')} style={styles.treasureMapImage}/>
+
 
         {/* Distance Display - 8-bit style box */}
         <View style={styles.distanceBox}>
@@ -313,10 +315,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: 2,
   },
+  treasureMapImage: {
+  width: 230,
+  height: 230,
+  marginBottom: 40,
+  resizeMode: 'contain',
+ },
+
   treasureImage: {
-  width: 200,
-  height: 200,
-  marginBottom: 30,
+  width: 350,
+  height: 350,
+  marginBottom: 0,
   resizeMode: 'contain',
 },
   // Treasure Found Styles

@@ -73,7 +73,7 @@ export const useWebSocket = () => {
   let mockProximity = 30;  // Start closer
   const interval = setInterval(() => {
     mockProximity -= 10;
-    if (mockProximity < 0) mockProximity = 30;
+    if (mockProximity < 0) mockProximity = 100;
       
       setProximity(mockProximity);
       
