@@ -1,7 +1,7 @@
 // 1. Initialize Balances from Storage (or use defaults)
-let checkingBalance = parseFloat(localStorage.getItem('treasureBankBalance')) || 1250;
-let savingsBalance = parseFloat(localStorage.getItem('treasureBankSavings')) || 5000;
-let coinsBalance = parseFloat(localStorage.getItem('treasureBankCoins')) || 100;
+let checkingBalance = Math.round(parseFloat(localStorage.getItem('treasureBankBalance')), 2) || 1250;
+let savingsBalance = Math.round(parseFloat(localStorage.getItem('treasureBankSavings')), 2) || 5000;
+let coinsBalance = Math.round(parseFloat(localStorage.getItem('treasureBankCoins')), 2) || 100;
 
 // 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
@@ -78,20 +78,28 @@ function updateDisplay() {
 
 function updateInvestmentBalance() {
     try {
+        // 1. Get the investment data from storage
         const investmentData = localStorage.getItem('investmentData');
-        console.log('Investment data from localStorage:', investmentData);
+        let totalInvested = 0;
+
         if (investmentData) {
             const investments = JSON.parse(investmentData);
-            console.log('Parsed investments:', investments);
-            const totalInvested = (investments['Gold'] || 0) + (investments['Silver'] || 0) + (investments['Bronze'] || 0);
-            console.log('Total invested:', totalInvested);
-            const investmentDisplay = document.getElementById('investment-balance');
-            if (investmentDisplay) {
-                investmentDisplay.textContent = totalInvested.toFixed(2);
-                console.log('Updated display to:', totalInvested.toFixed(2));
-            }
-        } else {
-            console.log('No investment data found in localStorage');
+            
+            // 2. Sum up the dollar value of all metals
+            // (Using || 0 ensures it doesn't break if a metal is missing)
+            totalInvested = (investments['Gold'] || 0) + 
+                          (investments['Silver'] || 0) + 
+                          (investments['Bronze'] || 0);
+        }
+
+        // 3. Update the display text
+        const investmentDisplay = document.getElementById('investment-balance');
+        if (investmentDisplay) {
+            // Formats with commas and 2 decimals (e.g., "1,250.00")
+            investmentDisplay.textContent = totalInvested.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
         }
     } catch (e) {
         console.error('Error updating investment balance:', e);
