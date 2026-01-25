@@ -1,11 +1,7 @@
-/* =========================================
-   1. DATA & STATE (The Gold Reserves)
-   ========================================= */
 let checkingBalance = 1250;
 let savingsBalance = 5000;
-let isMicActive = false;
-let adventurerVoice = null;
 
+// 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
 const savingsDisplay = document.getElementById('savings-balance');
 const goldInput = document.getElementById('gold-amount');
@@ -15,10 +11,14 @@ const goldInput = document.getElementById('gold-amount');
    ========================================= */
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
-    adventurerVoice = voices.find(voice => voice.lang === 'en-IE' || voice.name.includes('Ireland')) 
-                     || voices.find(voice => voice.name.includes('Sean')) 
+    
+    // Try to find Irish English voice, or fall back to first available
+    adventurerVoice = voices.find(voice => voice.lang === 'en-IE') 
+                     || voices.find(voice => voice.name.includes('Ireland'))
+                     || voices.find(voice => voice.name.includes('Sean'))
                      || voices[0];
 
+    console.log("Available voices:", voices.map(v => `${v.name} (${v.lang})`));
     console.log("Active Pirate Voice:", adventurerVoice ? adventurerVoice.name : "None");
 }
 
@@ -29,7 +29,8 @@ function pirateTranslate(key, val = 0) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
-        'deposit': `Huzzah! Added ${amount} gold to the chest. The haul grows!`,
+        'deposit': `Huzzah! Added ${val} gold to the chest!`,
+        'withdraw': `Taking ${val} gold from the chest, Captain!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
         'standard_mode': `Returning to the clearing, landlubber.`,
         'error': `Belay that! We haven't enough gold for such a venture!`
@@ -40,34 +41,27 @@ function pirateTranslate(key, val = 0) {
 function speak(message) {
     window.speechSynthesis.cancel();
     const speech = new SpeechSynthesisUtterance(message);
-    if (adventurerVoice) speech.voice = adventurerVoice;
-    speech.pitch = 0.4; 
-    speech.rate = 0.65; 
+    if (adventurerVoice) {
+        speech.voice = adventurerVoice;
+    }
+    speech.pitch = 0.8;  // Adjusted for better sound
+    speech.rate = 0.9;   // Adjusted for clarity
+    speech.volume = 1.0; // Make sure volume is at max
+    
+    console.log("Speaking:", message);
+    console.log("Using voice:", speech.voice ? speech.voice.name : "default");
+    
     window.speechSynthesis.speak(speech);
-}
 
+}
 /* =========================================
    3. CORE BANKING LOGIC
    ========================================= */
+
 function updateDisplay() {
     checkingDisplay.textContent = checkingBalance.toLocaleString();
     savingsDisplay.textContent = savingsBalance.toLocaleString();
 }
-
-// Transfer Logic
-document.getElementById('transfer-btn').addEventListener('click', () => {
-    const amount = parseInt(goldInput.value);
-    if (amount > 0 && checkingBalance >= amount) {
-        checkingBalance -= amount;
-        savingsBalance += amount;
-        updateDisplay();
-        goldInput.value = '';
-        speak(pirateTranslate('transfer'));
-    } else {
-        speak(pirateTranslate('error'));
-    }
-});
-
 function depositGold(amount) {
     if (amount > 0) {
         checkingBalance += amount;
@@ -80,11 +74,44 @@ function withdrawGold(amount) {
     if (amount > 0 && checkingBalance >= amount) {
         checkingBalance -= amount;
         updateDisplay();
-        speak(pirateTranslate('withdraw', amount));
+        goldInput.value = '';
     } else {
         speak(pirateTranslate('error'));
     }
 }
+
+// THIS IS THE KEY: Wait for the HTML to load before wiring the buttons
+window.addEventListener('DOMContentLoaded', () => {
+    
+    // Wire the Deposit Button
+    document.getElementById('deposit-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        depositGold(amount);
+        document.getElementById('gold-amount').value = '';
+    });
+
+    // Wire the Withdraw Button
+    document.getElementById('withdraw-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        withdrawGold(amount);
+        document.getElementById('gold-amount').value = '';
+    });
+
+    // Wire the Transfer Button
+    document.getElementById('transfer-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        if (amount > 0 && checkingBalance >= amount) {
+            checkingBalance -= amount;
+            savingsBalance += amount;
+            updateDisplay();
+            document.getElementById('gold-amount').value = '';
+            speak(pirateTranslate('transfer'));
+        } else {
+            speak(pirateTranslate('error'));
+        }
+    });
+    initAmbientSensor();
+});
 
 // Spy Mode Toggle
 function toggleSpyMode() {
@@ -106,7 +133,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 /* =========================================
-   4. ADAPTIVE UI (The Chameleon/Brightness)
+   CAMERA SENSOR LOGIC (Brightness & Color)
    ========================================= */
 function activateCamouflage(detectedColor) {
     const root = document.querySelector(':root');
@@ -157,7 +184,6 @@ mic.onresult = (event) => {
 mic.onend = () => { if (isMicActive) mic.start(); };
 
 function handleVoiceCommand(text) {
-    function handleVoiceCommand(text) {
     console.log("Captain says:", text); // Helpful for debugging
 
     // 1. Check for Balance
@@ -175,7 +201,7 @@ function handleVoiceCommand(text) {
         }
     }
 
-    // 3.Check for Deposit + Amount
+    // 3. Check for Deposit + Amount
     if (text.includes('deposit') || text.includes('add')) {
         const numbers = text.match(/\d+/); 
         if (numbers) {
@@ -186,6 +212,7 @@ function handleVoiceCommand(text) {
         }
     }
 
+    // 4. Check for Withdraw + Amount
     if (text.includes('withdraw') || text.includes('take')) {
         const numbers = text.match(/\d+/);
         if (numbers) {
@@ -195,8 +222,125 @@ function handleVoiceCommand(text) {
         }
     }
 
+    // 5. Check for Spy Mode Toggle
     if (text.includes('spy') || text.includes('dark')) {
         toggleSpyMode();
     }
 }
+/* =========================================
+   5. AUTOMATIC CAMERA SENSORS (Brightness & Color)
+   ========================================= */
+let sensorInterval;
+let isSensorActive = false;
+let currentScreenBrightness = 1.0; 
+
+async function initAmbientSensor() {
+    if (isSensorActive) return;
+
+    // Uses the hidden <video> element already in your HTML
+    const video = document.getElementById('ambient-video');
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'user' } 
+        });
+        
+        video.srcObject = stream;
+        
+        if (sensorInterval) clearInterval(sensorInterval);
+        sensorInterval = setInterval(scanEnvironment, 2000); 
+        isSensorActive = true;
+        
+    } catch (err) {
+        console.warn("Auto-start blocked. Waiting for user interaction.");
+    }
+}
+
+// Fallback: If browser blocked auto-start, start on first click
+document.body.addEventListener('click', () => {
+    if (!isSensorActive) initAmbientSensor();
+}, { once: true });
+
+function scanEnvironment() {
+    const video = document.getElementById('ambient-video');
+    const canvas = document.getElementById('sensor-canvas');
+    
+    if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+
+    const ctx = canvas.getContext('2d');
+    canvas.width = 100; 
+    canvas.height = 100;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // 1. Brightness Logic (Inverse)
+    const brightness = calculateAverageBrightness(ctx, canvas.width, canvas.height);
+    applyInverseBrightness(brightness);
+
+    // 2. Color Logic (Background Hue)
+    const avgColor = calculateAverageColor(ctx, canvas.width, canvas.height);
+    applyAmbientTheme(avgColor);
+}
+
+function calculateAverageBrightness(ctx, width, height) {
+    const data = ctx.getImageData(0, 0, width, height).data;
+    let colorSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+        // Average of R, G, B
+        colorSum += Math.floor((data[i] + data[i + 1] + data[i + 2]) / 3);
+    }
+    return Math.floor(colorSum / (width * height));
+}
+
+function applyInverseBrightness(cameraBrightness) {
+    let normalizedLevel = cameraBrightness / 255;
+    
+    // Logic: Dark Room -> Bright Screen (1.8) | Bright Room -> Dim Screen (0.8)
+    let targetBrightness = 1.8 - (normalizedLevel * 0.8);
+    targetBrightness = Math.max(0.8, targetBrightness);
+    
+    // Smoothing: Weighted average to prevent flickering
+    currentScreenBrightness = currentScreenBrightness + (targetBrightness - currentScreenBrightness) * 0.1;
+    
+    document.body.style.filter = `brightness(${currentScreenBrightness})`;
+}
+
+function calculateAverageColor(ctx, width, height) {
+    const data = ctx.getImageData(0, 0, width, height).data;
+    let rSum = 0, gSum = 0, bSum = 0;
+    const pixelCount = width * height;
+    
+    for (let i = 0; i < data.length; i += 4) {
+        rSum += data[i];
+        gSum += data[i + 1];
+        bSum += data[i + 2];
+    }
+    
+    return { 
+        r: Math.floor(rSum / pixelCount), 
+        g: Math.floor(gSum / pixelCount), 
+        b: Math.floor(bSum / pixelCount) 
+    };
+}
+
+function applyAmbientTheme(color) {
+    // 1. Define the Intensity Factors
+    const darkFactor = 0.7;  // Background (Very Dark)
+    const lightFactor = 0.5; // UI Elements (Brighter/Visible)
+
+    // 2. Calculate the "Dark" Color (For Body Background)
+    const r = Math.floor(color.r * darkFactor);
+    const g = Math.floor(color.g * darkFactor);
+    const b = Math.floor(color.b * darkFactor);
+    
+    document.documentElement.style.setProperty('--jungle-dark', `rgb(${r}, ${g}, ${b})`);
+
+    // 3. Calculate the "Light" Color (For Chests & Borders)
+    const lr = Math.floor(color.r * lightFactor);
+    const lg = Math.floor(color.g * lightFactor);
+    const lb = Math.floor(color.b * lightFactor);
+
+    document.documentElement.style.setProperty('--jungle-light', `rgb(${lr}, ${lg}, ${lb})`);
+    
+    // 4. Dynamic Gold Accent
+    document.documentElement.style.setProperty('--gold', '#d4af37');
 }

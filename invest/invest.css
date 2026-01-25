@@ -1,0 +1,229 @@
+
+*{     
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Arial', sans-serif;
+background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+color: white;
+}
+
+.container {
+text-align: center;
+padding: 2rem;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 20px;
+backdrop-filter: blur(10px);
+box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+max-width: 800px;
+width: 90%;
+}
+
+h1 {
+font-size: 2.5rem;
+margin-bottom: 1rem;
+text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.subtitle {
+font-size: 1.2rem;
+margin-bottom: 3rem;
+opacity: 0.9;
+}
+
+.investment-buttons {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 2rem;
+margin-bottom: 2rem;
+}
+
+.invest-btn {
+position: relative;
+padding: 1.5rem 2rem;
+font-size: 1.3rem;
+font-weight: bold;
+border: none;
+border-radius: 15px;
+cursor: pointer;
+transition: all 0.3s ease;
+min-width: 200px;
+box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.invest-btn:hover {
+transform: translateY(-5px);
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.invest-btn:active {
+transform: translateY(-2px);
+}
+
+/* Gold Button */
+.gold-btn {
+background: linear-gradient(145deg, #ffd700, #ffed4e);
+color: #8b4513;
+border: 2px solid #ffa500;
+}
+
+.gold-btn:hover {
+background: linear-gradient(145deg, #ffed4e, #ffd700);
+box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+}
+
+/* Silver Button */
+.silver-btn {
+background: linear-gradient(145deg, #c0c0c0, #e6e6e6);
+color: #4a4a4a;
+border: 2px solid #a8a8a8;
+}
+
+.silver-btn:hover {
+background: linear-gradient(145deg, #e6e6e6, #c0c0c0);
+box-shadow: 0 10px 30px rgba(192, 192, 192, 0.4);
+}
+
+/* Bronze Button */
+.bronze-btn {
+background: linear-gradient(145deg, #cd7f32, #e6a157);
+color: #2d1810;
+border: 2px solid #b8860b;
+} 
+
+.bronze-btn:hover {
+background: linear-gradient(145deg, #e6a157, #cd7f32);
+box-shadow: 0 10px 30px rgba(205, 127, 50, 0.4);
+}
+
+.metal-icon {
+font-size: 1.5rem;
+margin-right: 0.5rem;
+}
+
+.price-info {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 1rem;
+margin-top: 2rem;
+}
+
+.price-card {
+background: rgba(255, 255, 255, 0.15);
+padding: 1rem;
+border-radius: 10px;
+border-left: 4px solid;
+}
+
+.price-card.gold { border-left-color: #ffd700; }
+.price-card.silver { border-left-color: #c0c0c0; }
+.price-card.bronze { border-left-color: #cd7f32; }
+
+.invested-amount {
+font-weight: bold;
+font-size: 1.1rem;
+margin: 0.8rem 0;
+color: #ffd700;
+}
+
+.cashout-btn {
+background: linear-gradient(145deg, #ff6b6b, #ff4444);
+color: white;
+border: none;
+padding: 0.8rem 1.5rem;
+font-size: 1rem;
+font-weight: bold;
+border-radius: 8px;
+cursor: pointer;
+transition: all 0.3s ease;
+margin-top: 0.5rem;
+width: 100%;
+box-shadow: 0 4px 15px rgba(255, 0, 0, 0.2);
+}
+
+.cashout-btn:hover {
+background: linear-gradient(145deg, #ff4444, #ff6b6b);
+transform: translateY(-2px);
+box-shadow: 0 6px 20px rgba(255, 0, 0, 0.3);
+}
+
+.cashout-btn:active {
+transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+.investment-buttons {
+flex-direction: column;
+align-items: center;
+}
+            
+.invest-btn {
+min-width: 250px;
+}
+            
+h1 {
+font-size: 2rem;
+}
+}
+
+.transaction-controls {
+display: flex;
+gap: 1rem;
+margin-top: 1.5rem;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+#gold-amount {
+padding: 0.8rem 1rem;
+font-size: 1rem;
+border: 2px solid #ffd700;
+border-radius: 8px;
+background: rgba(255, 255, 255, 0.1);
+color: white;
+min-width: 200px;
+}
+
+#gold-amount::placeholder {
+color: rgba(255, 255, 255, 0.6);
+}
+
+#gold-amount:focus {
+outline: none;
+background: rgba(255, 255, 255, 0.2);
+box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.invest-submit-btn {
+background: linear-gradient(145deg, #00cc88, #00aa66);
+color: white;
+border: none;
+padding: 0.8rem 2rem;
+font-size: 1rem;
+font-weight: bold;
+border-radius: 8px;
+cursor: pointer;
+transition: all 0.3s ease;
+box-shadow: 0 4px 15px rgba(0, 200, 136, 0.2);
+}
+
+.invest-submit-btn:hover {
+background: linear-gradient(145deg, #00aa66, #008844);
+transform: translateY(-2px);
+box-shadow: 0 6px 20px rgba(0, 200, 136, 0.3);
+}
+
+.invest-submit-btn:active {
+transform: translateY(0);
+}
