@@ -125,11 +125,15 @@ mic.lang = 'en-IE';
 mic.interimResults = false;
 
 function startSpyVoice() {
+    window.speechSynthesis.cancel(); 
+    
     isMicActive = true;
     mic.start();
+    
     document.getElementById('status-text').textContent = "Mic: Listening...";
+    
+    speak("The ear is open, Captain. I'm listening.");
 }
-
 function stopSpyVoice() {
     isMicActive = false;
     mic.stop();
