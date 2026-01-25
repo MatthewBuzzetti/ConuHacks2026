@@ -1,9 +1,11 @@
 let checkingBalance = 1250;
 let savingsBalance = 5000;
+let coinsBalance = 100;
 
 // 1. Selecting Elements
 const checkingDisplay = document.getElementById('checking-balance');
 const savingsDisplay = document.getElementById('savings-balance');
+const coinsDisplay = document.getElementById('coins-balance');
 const goldInput = document.getElementById('gold-amount');
 
 /* ======================
@@ -61,18 +63,46 @@ function speak(message) {
 function updateDisplay() {
     checkingDisplay.textContent = checkingBalance.toLocaleString();
     savingsDisplay.textContent = savingsBalance.toLocaleString();
+    coinsDisplay.textContent = coinsBalance.toLocaleString();
+    updateInvestmentBalance();
+}
+
+function updateInvestmentBalance() {
+    try {
+        const investmentData = localStorage.getItem('investmentData');
+        console.log('Investment data from localStorage:', investmentData);
+        if (investmentData) {
+            const investments = JSON.parse(investmentData);
+            console.log('Parsed investments:', investments);
+            const totalInvested = (investments['Gold'] || 0) + (investments['Silver'] || 0) + (investments['Bronze'] || 0);
+            console.log('Total invested:', totalInvested);
+            const investmentDisplay = document.getElementById('investment-balance');
+            if (investmentDisplay) {
+                investmentDisplay.textContent = totalInvested.toFixed(2);
+                console.log('Updated display to:', totalInvested.toFixed(2));
+            }
+        } else {
+            console.log('No investment data found in localStorage');
+        }
+    } catch (e) {
+        console.error('Error updating investment balance:', e);
+    }
 }
 function depositGold(amount) {
-    if (amount > 0) {
+    if (amount < coinsBalance) {
         checkingBalance += amount;
+        coinsBalance -= amount;
         updateDisplay();
         speak(pirateTranslate('deposit', amount));
+    } else {
+        speak(pirateTranslate('error'));
     }
 }
 
 function withdrawGold(amount) {
     if (amount > 0 && checkingBalance >= amount) {
         checkingBalance -= amount;
+        coinsBalance += amount;
         updateDisplay();
         goldInput.value = '';
     } else {
@@ -81,6 +111,7 @@ function withdrawGold(amount) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+    updateDisplay();
     
     // Wire the Deposit Button
     document.getElementById('deposit-btn').addEventListener('click', () => {
