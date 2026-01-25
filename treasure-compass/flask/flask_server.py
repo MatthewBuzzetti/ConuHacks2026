@@ -15,6 +15,9 @@ current_proximity = 100
 # Track connected phones
 connected_clients = 0
 
+# Track collected coins
+total_collected_coins = 0
+
 @socketio.on('connect')
 def handle_connect():
     global connected_clients
@@ -106,6 +109,38 @@ def increase_proximity(amount):
     
     return jsonify({'success': True, 'proximity': current_proximity})
 
+@app.route('/collect-coins/<int:amount>', methods=['POST'])
+def collect_coins(amount):
+    """
+    Receive coins from treasure hunt and add to checking account
+    """
+    global total_collected_coins
+    total_collected_coins += amount
+    
+    print(f'💰 Collecting {amount} coins! Total collected: {total_collected_coins}')
+    
+    # Broadcast to all connected clients (including web banking app)
+    socketio.emit('treasure_collected', {
+        'amount': amount,
+        'total': total_collected_coins,
+        'message': f'Added {amount} gold to checking account!'
+    })
+    
+    return jsonify({
+        'success': True,
+        'amount': amount,
+        'total_collected': total_collected_coins
+    })
+
+@app.route('/get-collected-total', methods=['GET'])
+def get_collected_total():
+    """
+    Get total coins collected from treasure hunts
+    """
+    return jsonify({
+        'total': total_collected_coins
+    })
+
 def get_message_for_proximity(proximity):
     if proximity == 0:
         return "Treasure found!"
@@ -172,6 +207,7 @@ def home():
         'service': 'Treasure Hunt Backend',
         'connected_clients': connected_clients,
         'current_proximity': current_proximity,
+        'total_collected_coins': total_collected_coins,
     })
 
 if __name__ == '__main__':
@@ -179,11 +215,13 @@ if __name__ == '__main__':
     print('🏴‍☠️  TREASURE HUNT BACKEND SERVER')
     print('=' * 60)
     print(f'🚀 Server starting on port 5000')
-    print(f'📱 Phone should connect to: http://172.30.151.161:5000')
+    print(f'📱 Phone should connect to: http://YOUR_NGROK_URL')
+    print()
+    print('💰 Coin Collection Enabled!')
     print()
     
-    # Enable keyboard control
-    threading.Thread(target=keyboard_control, daemon=True).start()
+    # Enable keyboard control (optional)
+    # threading.Thread(target=keyboard_control, daemon=True).start()
     
     print('✅ Server ready!')
     print('=' * 60)

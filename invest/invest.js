@@ -1,13 +1,39 @@
 // Store investments
-const investments = {
+let investments = {
     'Gold': 0,
     'Silver': 0,
     'Bronze': 0
 };
 
+// Metal prices
+const metalPrices = {
+    'Gold': 1800,
+    'Silver': 25,
+    'Bronze': 5
+};
+
 // Track selected metal and balance
 let selectedMetal = null;
 let availableBalance = 1250.00;
+
+// Load from localStorage if available
+function loadInvestmentData() {
+    const saved = localStorage.getItem('investmentData');
+    if (saved) {
+        try {
+            investments = JSON.parse(saved);
+        } catch (e) {
+            console.error('Failed to load investment data:', e);
+        }
+    }
+}
+
+// Save to localStorage
+function saveInvestmentData() {
+    console.log('Saving investment data:', investments);
+    localStorage.setItem('investmentData', JSON.stringify(investments));
+    console.log('Saved to localStorage');
+}
 
 // Function to handle metal selection
 function investInMetal(metal) {
@@ -75,6 +101,7 @@ function processInvestment() {
     availableBalance -= amount;
     investments[selectedMetal] += amount;
     
+    saveInvestmentData();
     updateBalanceDisplay();
     updateInvestedDisplay();
     
@@ -108,12 +135,15 @@ function cashOut(metal) {
     availableBalance += returnAmount;
     investments[metal] = 0;
     
+    saveInvestmentData();
     updateBalanceDisplay();
     updateInvestedDisplay();
 }
     
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
+    loadInvestmentData();
+    
     const amountInput = document.getElementById('gold-amount');
     if (amountInput) {
         amountInput.addEventListener('keypress', function(e) {
