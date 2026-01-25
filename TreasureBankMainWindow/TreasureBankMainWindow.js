@@ -249,7 +249,7 @@ let adventurerVoice = null;
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     
-    adventurerVoice = voices.find(voice => voice.name.includes('en-IE'));
+    adventurerVoice = voices.find(voice => voice.name.includes('Moira'));
 
     if (!adventurerVoice) {
         adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
@@ -284,7 +284,7 @@ loadVoices();
 function pirateTranslate(key) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
-        'transfer': `Arr! Moving the loot to the deep vault!`,
+        'transfer': `Arg! Moving the loot to the deep vault!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
         'standard_mode': `Returning to the clearing, landlubber.`,
         'error': `Belay that! We haven't enough gold for such a venture!`
