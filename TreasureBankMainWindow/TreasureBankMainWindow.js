@@ -19,7 +19,7 @@ function loadVoices() {
     // Try to find Irish English voice, or fall back to first available
     adventurerVoice = voices.find(voice => voice.lang === 'en-IE') 
                      || voices.find(voice => voice.name.includes('Ireland'))
-                     || voices.find(voice => voice.name.includes('David'))
+                     || voices.find(voice => voice.name.includes('Sean'))
                      || voices[0];
 
     console.log("Available voices:", voices.map(v => `${v.name} (${v.lang})`));
