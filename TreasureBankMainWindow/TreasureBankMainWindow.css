@@ -170,6 +170,12 @@ main {
     text-transform: uppercase;
 }
 
+.mic-controls {
+    display: flex;
+    gap: 360px;
+    margin-bottom: 20px;
+}
+
 .transaction-controls {
     display: flex;
     flex-direction: column;

@@ -47,19 +47,21 @@
                 <h2>Investment Portfolio</h2>
                 <div class="balance-display">
                     <span class="currency">Gold:</span>
-                    <span class="amount" id="investment-balance">1250</span>
+                    <span class="amount" id="investment-balance">1,250</span>
                 </div>
             </article>
         </section>
 
         <section class="actions-panel">
             <h3>Expedition Actions</h3>
-            <button id="activate-mic-btn" onclick="startSpyVoice()" style="background: #2ecc71;">
-                Activate Spy Ear
-            </button>
-            <button id="deactivate-mic-btn" onclick="stopSpyVoice()" style="background: #e74c3c;">
-                Deactivate Spy Ear
-            </button>
+            <div class="mic-controls">
+                <button id="activate-mic-btn" onclick="startSpyVoice()" style="background: #2ecc71;">
+                    Activate Spy Ear
+                </button>
+                <button id="deactivate-mic-btn" onclick="stopSpyVoice()" style="background: #e74c3c;">
+                    Deactivate Spy Ear
+                </button>
+            </div>
             <div class="transaction-controls">
                 <input type="number" id="gold-amount" placeholder="Amount of coins...">
                 
@@ -70,6 +72,7 @@
 
                 <div class="transfer-control">
                     <button id="transfer-btn">Transfer to Vault</button>
+                    <button id="transfer-from-vault-btn">Transfer from Vault</button>
                 </div>
             </div>
         </section>

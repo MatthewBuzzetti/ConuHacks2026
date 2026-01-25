@@ -31,6 +31,7 @@ function pirateTranslate(key, val = 0) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
+        'transfer_from_vault': `Shiver me timbers! Bringing treasure from the vault to the chest!`,
         'deposit': `Huzzah! Added ${val} gold to the chest!`,
         'withdraw': `Taking ${val} gold from the chest, Captain!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
@@ -127,7 +128,7 @@ window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('gold-amount').value = '';
     });
 
-    // Wire the Transfer Button
+    // Wire the Transfer Button (Checking to Vault)
     document.getElementById('transfer-btn').addEventListener('click', () => {
         const amount = parseInt(document.getElementById('gold-amount').value);
         if (amount > 0 && checkingBalance >= amount) {
@@ -136,6 +137,20 @@ window.addEventListener('DOMContentLoaded', () => {
             updateDisplay();
             document.getElementById('gold-amount').value = '';
             speak(pirateTranslate('transfer'));
+        } else {
+            speak(pirateTranslate('error'));
+        }
+    });
+
+    // Wire the Transfer from Vault Button (Vault to Checking)
+    document.getElementById('transfer-from-vault-btn').addEventListener('click', () => {
+        const amount = parseInt(document.getElementById('gold-amount').value);
+        if (amount > 0 && savingsBalance >= amount) {
+            savingsBalance -= amount;
+            checkingBalance += amount;
+            updateDisplay();
+            document.getElementById('gold-amount').value = '';
+            speak(pirateTranslate('transfer_from_vault'));
         } else {
             speak(pirateTranslate('error'));
         }

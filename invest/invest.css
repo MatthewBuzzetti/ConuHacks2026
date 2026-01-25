@@ -7,7 +7,18 @@ box-sizing: border-box;
 
 body {
 font-family: 'Arial', sans-serif;
-background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+ /* 1. Set the Dynamic Color here (This CAN fade) */
+background-color: #483d39;
+    
+/* 2. Just the Map Image (No Gradient) */
+background-image: url('https://www.starsportsbet.co.uk/wp-content/uploads/2022/02/treasureisland2.jpg');
+   
+/* 3. Blend them together so the color tints the map */
+background-blend-mode: multiply; /* 'multiply' usually looks better for dark tints than 'overlay' */
+    
+background-size: cover;
+background-position: center;
+background-attachment: fixed;
 min-height: 100vh;
 display: flex;
 flex-direction: column;
@@ -226,4 +237,10 @@ box-shadow: 0 6px 20px rgba(0, 200, 136, 0.3);
 
 .invest-submit-btn:active {
 transform: translateY(0);
+}
+
+.invest-btn.selected {
+transform: scale(1.08);
+box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 6px 20px rgba(0, 0, 0, 0.3);
+border-width: 3px;
 }
