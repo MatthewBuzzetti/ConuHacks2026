@@ -1,6 +1,6 @@
 // screens/TreasureHuntScreen.tsx
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, Animated, Image } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, Animated, Image, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
@@ -13,6 +13,8 @@ export const TreasureHuntScreen = () => {
   const { proximity, message, isConnected } = useWebSocket();
   const [treasureFound, setTreasureFound] = useState(false);
   const [goldPulse] = useState(new Animated.Value(1));
+  const [totalCoins, setTotalCoins] = useState(0);
+  const COINS_PER_TREASURE = 1250;
 
   // Load pixel font
   let [fontsLoaded] = useFonts({
@@ -23,6 +25,9 @@ export const TreasureHuntScreen = () => {
   useEffect(() => {
     if (proximity === 0 && !treasureFound) {
       setTreasureFound(true);
+      
+      // Add coins to total
+      setTotalCoins(prev => prev + COINS_PER_TREASURE);
       
       // Strong success vibration pattern
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -76,6 +81,16 @@ export const TreasureHuntScreen = () => {
     }
   }, [message, treasureFound]);
 
+  // Reset function for hunting more treasure
+  const resetTreasureHunt = () => {
+    setTreasureFound(false);
+    Speech.speak("Starting a new treasure hunt, Captain!", {
+      language: 'en-US',
+      pitch: 1.0,
+      rate: 0.9,
+    });
+  };
+
   if (!fontsLoaded) {
     return null; // Show nothing while font loads
   }
@@ -90,11 +105,11 @@ export const TreasureHuntScreen = () => {
         {/* Pixelated border effect */}
         <View style={styles.pixelBorder} />
         
-        <Animated.View style={[styles.treasureFoundContainer, { transform: [{ scale: goldPulse }] }]}>
-          <Image 
+        <View style={styles.treasureFoundContainer}>
+          <Animated.Image 
             source={require('../assets/treasurefound.png')} 
-            style={styles.treasureImage}
-            />
+            style={[styles.treasureImage, { transform: [{ scale: goldPulse }] }]}
+          />
           
           <Text style={[styles.treasureFoundTitle, { fontFamily: 'PressStart2P_400Regular' }]}>
             TREASURE{'\n'}FOUND!
@@ -106,9 +121,29 @@ export const TreasureHuntScreen = () => {
           
           <View style={styles.coinsContainer}>
             <Text style={[styles.coinsText, { fontFamily: 'PressStart2P_400Regular' }]}>
-              +1250 🪙
+              +{COINS_PER_TREASURE} 🪙
             </Text>
           </View>
+
+          {/* Total Coins Display */}
+          <View style={styles.totalCoinsContainer}>
+            <Text style={[styles.totalCoinsLabel, { fontFamily: 'PressStart2P_400Regular' }]}>
+              TOTAL COINS
+            </Text>
+            <Text style={[styles.totalCoinsAmount, { fontFamily: 'PressStart2P_400Regular' }]}>
+              {totalCoins} 🪙
+            </Text>
+          </View>
+
+          {/* Hunt More Button */}
+          <TouchableOpacity 
+            style={styles.huntMoreButton}
+            onPress={resetTreasureHunt}
+          >
+            <Text style={[styles.huntMoreText, { fontFamily: 'PressStart2P_400Regular' }]}>
+              HUNT MORE{'\n'}TREASURE?
+            </Text>
+          </TouchableOpacity>
           
           {/* Pixelated sparkles */}
           <View style={styles.sparklesContainer}>
@@ -116,7 +151,7 @@ export const TreasureHuntScreen = () => {
             <Text style={styles.sparkle}>✨</Text>
             <Text style={styles.sparkle}>✨</Text>
           </View>
-        </Animated.View>
+        </View>
       </LinearGradient>
     );
   }
@@ -127,30 +162,30 @@ export const TreasureHuntScreen = () => {
   const COLD_COLORS: string[] = ['#3498db', '#2980b9'];
 
   const getTheme = (): {
-  colors: string[];
-  label: string;
-  textColor: string;
+    colors: string[];
+    label: string;
+    textColor: string;
   } => {
-  if (proximity < 20) {
-    return {
-      colors: HOT_COLORS,
-      label: 'BURNING UP!',
-      textColor: '#fff',
-    };
-  } else if (proximity < 50) {
-    return {
-      colors: WARM_COLORS,
-      label: 'GETTING WARM',
-      textColor: '#fff',
-    };
-  } else {
-    return {
-      colors: COLD_COLORS,
-      label: 'FAR AWAY',
-      textColor: '#fff',
-    };
-  }
-};
+    if (proximity < 20) {
+      return {
+        colors: HOT_COLORS,
+        label: 'BURNING UP!',
+        textColor: '#fff',
+      };
+    } else if (proximity < 50) {
+      return {
+        colors: WARM_COLORS,
+        label: 'GETTING WARM',
+        textColor: '#fff',
+      };
+    } else {
+      return {
+        colors: COLD_COLORS,
+        label: 'FAR AWAY',
+        textColor: '#fff',
+      };
+    }
+  };
 
   const theme = getTheme();
 
@@ -173,11 +208,22 @@ export const TreasureHuntScreen = () => {
         </Text>
       </View>
 
+      {/* Total Coins Header */}
+      {totalCoins > 0 && (
+        <View style={styles.totalCoinsHeader}>
+          <Text style={[styles.totalCoinsHeaderText, { fontFamily: 'PressStart2P_400Regular' }]}>
+            BANK: {totalCoins} 🪙
+          </Text>
+        </View>
+      )}
+
       {/* Main Content */}
       <View style={styles.content}>
         {/* Treasure Map Image */}
-        <Image source={require('../assets/treasuremap.png')} style={styles.treasureMapImage}/>
-
+        <Image 
+          source={require('../assets/treasuremap.png')} 
+          style={styles.treasureMapImage}
+        />
 
         {/* Distance Display - 8-bit style box */}
         <View style={styles.distanceBox}>
@@ -252,14 +298,29 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 2,
   },
+  totalCoinsHeader: {
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  totalCoinsHeaderText: {
+    color: '#FFD700',
+    fontSize: 12,
+    letterSpacing: 2,
+  },
   content: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emoji: {
-    fontSize: 100,
+  treasureMapImage: {
+    width: 230,
+    height: 230,
     marginBottom: 40,
+    resizeMode: 'contain',
   },
   distanceBox: {
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
@@ -315,29 +376,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: 2,
   },
-  treasureMapImage: {
-  width: 230,
-  height: 230,
-  marginBottom: 40,
-  resizeMode: 'contain',
- },
-
   treasureImage: {
-  width: 350,
-  height: 350,
-  marginBottom: 0,
-  resizeMode: 'contain',
-},
+    width: 350,
+    height: 350,
+    marginBottom: 0,
+    resizeMode: 'contain',
+  },
   // Treasure Found Styles
   treasureFoundContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 40,
-  },
-  treasureFoundEmoji: {
-    fontSize: 120,
-    marginBottom: 40,
   },
   treasureFoundTitle: {
     fontSize: 28,
@@ -368,6 +418,42 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: '#fff',
     letterSpacing: 2,
+  },
+  totalCoinsContainer: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingVertical: 15,
+    paddingHorizontal: 30,
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    marginTop: 20,
+    alignItems: 'center',
+  },
+  totalCoinsLabel: {
+    fontSize: 10,
+    color: '#fff',
+    letterSpacing: 2,
+    marginBottom: 8,
+    opacity: 0.8,
+  },
+  totalCoinsAmount: {
+    fontSize: 20,
+    color: '#fff',
+    letterSpacing: 2,
+  },
+  huntMoreButton: {
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    paddingVertical: 20,
+    paddingHorizontal: 30,
+    borderWidth: 4,
+    borderColor: '#fff',
+    marginTop: 30,
+  },
+  huntMoreText: {
+    fontSize: 14,
+    color: '#fff',
+    textAlign: 'center',
+    letterSpacing: 2,
+    lineHeight: 22,
   },
   sparklesContainer: {
     flexDirection: 'row',
