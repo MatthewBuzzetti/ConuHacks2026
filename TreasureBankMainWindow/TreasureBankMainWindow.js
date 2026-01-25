@@ -249,7 +249,7 @@ let adventurerVoice = null;
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     
-    adventurerVoice = voices.find(voice => voice.name.includes('George'));
+    adventurerVoice = voices.find(voice => voice.name.includes('Irish'));
 
     if (!adventurerVoice) {
         adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
