@@ -50,7 +50,9 @@ body.spy-mode * {
 }
 
 body.spy-mode header,
-body.spy-mode #voice-companion {
+body.spy-mode #voice-companion,
+body.spy-mode #activate-mic-btn,
+body.spy-mode #deactivate-mic-btn {
     opacity: 0.8;
 }
 

@@ -114,6 +114,7 @@ function withdrawGold(amount) {
         checkingBalance -= amount;
         coinsBalance += amount;
         updateDisplay();
+        speak(pirateTranslate('withdraw', amount));
         goldInput.value = '';
     } else {
         speak(pirateTranslate('error'));
