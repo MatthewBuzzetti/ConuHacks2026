@@ -14,7 +14,8 @@ const metalPrices = {
 
 // Track selected metal and balance
 let selectedMetal = null;
-let availableBalance = 1250.00;
+// Load balance from the same storage key as the Main Window
+let availableBalance = parseFloat(localStorage.getItem('treasureBankBalance')) || 1250.00;
 
 // Load from localStorage if available
 function loadInvestmentData() {
@@ -32,6 +33,10 @@ function loadInvestmentData() {
 function saveInvestmentData() {
     console.log('Saving investment data:', investments);
     localStorage.setItem('investmentData', JSON.stringify(investments));
+    
+    // NEW: Save the balance so the Main Window sees the changes
+    localStorage.setItem('treasureBankBalance', availableBalance);
+    
     console.log('Saved to localStorage');
 }
 

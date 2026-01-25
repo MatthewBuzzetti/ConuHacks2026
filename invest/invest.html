@@ -7,6 +7,12 @@
     <link rel="stylesheet" href="invest.css">
 </head>
 <body>
+    <body>
+    <button onclick="window.location.href='../TreasureBankMainWindow/TreasureBankMainWindow.html'" 
+            style="position: fixed; top: 20px; left: 20px; z-index: 9999; background: rgba(0,0,0,0.5); border: 1px solid #ffd700; color: #ffd700; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; text-transform: uppercase;">
+        ← Return to Ship
+    </button>
+
     <div class="container">
         <h1>Wolf of Wall "-k the Plank" Street</h1>
         <p class="subtitle">Choose your precious metal investment strategy</p>
@@ -24,7 +30,6 @@
                 Booty
             </button>
         </div>
-
         <div class="price-info">
             <div class="price-card gold">
                 <h3> Gold Shillings</h3>
@@ -58,7 +63,7 @@
                 <button onclick="processInvestment()" class="invest-submit-btn">Invest</button>
         </div>
     </div>
-
+</div>
     <script>
         // Add some interactive sparkle effect
         document.addEventListener('mousemove', (e) => {
