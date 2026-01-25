@@ -16,7 +16,7 @@ const goldInput = document.getElementById('gold-amount');
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     adventurerVoice = voices.find(voice => voice.lang === 'en-IE' || voice.name.includes('Ireland')) 
-                     || voices.find(voice => voice.name.includes('David')) 
+                     || voices.find(voice => voice.name.includes('Sean')) 
                      || voices[0];
 
     console.log("Active Pirate Voice:", adventurerVoice ? adventurerVoice.name : "None");
@@ -25,7 +25,7 @@ function loadVoices() {
 window.speechSynthesis.onvoiceschanged = loadVoices;
 loadVoices();
 
-function pirateTranslate(key) {
+function pirateTranslate(key, val = 0) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
@@ -73,8 +73,16 @@ function depositGold(amount) {
         checkingBalance += amount;
         updateDisplay();
         speak(pirateTranslate('deposit', amount));
+    }
+}
+
+function withdrawGold(amount) {
+    if (amount > 0 && checkingBalance >= amount) {
+        checkingBalance -= amount;
+        updateDisplay();
+        speak(pirateTranslate('withdraw', amount));
     } else {
-        speak("Speak up, Captain! How much gold did we find?");
+        speak(pirateTranslate('error'));
     }
 }
 
@@ -169,7 +177,6 @@ function handleVoiceCommand(text) {
 
     // 3.Check for Deposit + Amount
     if (text.includes('deposit') || text.includes('add')) {
-        // Use Regex to find the first number in the transcript
         const numbers = text.match(/\d+/); 
         if (numbers) {
             const amount = parseInt(numbers[0]);
@@ -179,7 +186,15 @@ function handleVoiceCommand(text) {
         }
     }
 
-    // 4. Toggle Spy Mode
+    if (text.includes('withdraw') || text.includes('take')) {
+        const numbers = text.match(/\d+/);
+        if (numbers) {
+            withdrawGold(parseInt(numbers[0]));
+        } else {
+            speak("How much loot are we taking, sir?");
+        }
+    }
+
     if (text.includes('spy') || text.includes('dark')) {
         toggleSpyMode();
     }
