@@ -15,10 +15,14 @@ const goldInput = document.getElementById('gold-amount');
    ========================================= */
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
-    adventurerVoice = voices.find(voice => voice.lang === 'en-IE' || voice.name.includes('Ireland')) 
-                     || voices.find(voice => voice.name.includes('Sean')) 
+    
+    // Try to find Irish English voice, or fall back to first available
+    adventurerVoice = voices.find(voice => voice.lang === 'en-IE') 
+                     || voices.find(voice => voice.name.includes('Ireland'))
+                     || voices.find(voice => voice.name.includes('David'))
                      || voices[0];
 
+    console.log("Available voices:", voices.map(v => `${v.name} (${v.lang})`));
     console.log("Active Pirate Voice:", adventurerVoice ? adventurerVoice.name : "None");
 }
 
@@ -29,7 +33,8 @@ function pirateTranslate(key, val = 0) {
     const phrases = {
         'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
         'transfer': `Arr! Moving the loot to the deep vault!`,
-        'deposit': `Huzzah! Added ${amount} gold to the chest. The haul grows!`,
+        'deposit': `Huzzah! Added ${val} gold to the chest. The haul grows!`,
+        'withdraw': `Taking ${val} gold from the chest, Captain!`,
         'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
         'standard_mode': `Returning to the clearing, landlubber.`,
         'error': `Belay that! We haven't enough gold for such a venture!`
@@ -40,15 +45,27 @@ function pirateTranslate(key, val = 0) {
 function speak(message) {
     window.speechSynthesis.cancel();
     const speech = new SpeechSynthesisUtterance(message);
-    if (adventurerVoice) speech.voice = adventurerVoice;
-    speech.pitch = 0.4; 
-    speech.rate = 0.65; 
+    if (adventurerVoice) {
+        speech.voice = adventurerVoice;
+    }
+    speech.pitch = 0.8;  // Adjusted for better sound
+    speech.rate = 0.9;   // Adjusted for clarity
+    speech.volume = 1.0; // Make sure volume is at max
+    
+    console.log("Speaking:", message);
+    console.log("Using voice:", speech.voice ? speech.voice.name : "default");
+    
     window.speechSynthesis.speak(speech);
-}
 
+}
 /* =========================================
    3. CORE BANKING LOGIC
    ========================================= */
+
+function updateDisplay() {
+    checkingDisplay.textContent = checkingBalance.toLocaleString();
+    savingsDisplay.textContent = savingsBalance.toLocaleString();
+}
 function depositGold(amount) {
     if (amount > 0) {
         checkingBalance += amount;
