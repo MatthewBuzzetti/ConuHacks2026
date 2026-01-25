@@ -179,7 +179,7 @@ document.addEventListener('keydown', (event) => {
         // Re-enable camera control after 5 seconds
         setTimeout(() => {
             window.manualSpyModeOverride = false;
-        }, 30000);  // <-- Change this number
+        }, 60000);  // <-- Change this number
     }
 });
 
