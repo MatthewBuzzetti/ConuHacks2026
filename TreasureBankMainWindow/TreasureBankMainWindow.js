@@ -6,9 +6,9 @@ const checkingDisplay = document.getElementById('checking-balance');
 const savingsDisplay = document.getElementById('savings-balance');
 const goldInput = document.getElementById('gold-amount');
 
-/* =========================================
-   2. THE PIRATE'S VOICE (Microsoft David)
-   ========================================= */
+/* ======================
+   2. THE PIRATE'S VOICE
+   ====================== */
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     
@@ -80,7 +80,6 @@ function withdrawGold(amount) {
     }
 }
 
-// THIS IS THE KEY: Wait for the HTML to load before wiring the buttons
 window.addEventListener('DOMContentLoaded', () => {
     
     // Wire the Deposit Button
@@ -132,7 +131,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 /* =========================================
-   CAMERA SENSOR LOGIC (Brightness & Color)
+   4. CAMERA SENSOR LOGIC (Brightness & Color)
    ========================================= */
 function activateCamouflage(detectedColor) {
     const root = document.querySelector(':root');
@@ -166,7 +165,7 @@ function startSpyVoice() {
     
     document.getElementById('status-text').textContent = "Mic: Listening...";
     
-    speak("The ear is open, Captain. I'm listening.");
+    speak("Captain. I'm listening.");
 }
 function stopSpyVoice() {
     isMicActive = false;
