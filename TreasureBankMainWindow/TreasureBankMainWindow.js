@@ -63,21 +63,14 @@ document.addEventListener('keydown', (event) => {
         
         if (isSpy) {
             modeTag.textContent = "Mode: Spy (Invisible)";
-            speak("Spy mode active. The jungle has gone dark, Captain.");
+            
+            speak(pirateTranslate('spy_mode')); 
         } else {
             modeTag.textContent = "Mode: Standard";
-            speak("Returning to the clearing.");
+            speak(pirateTranslate('standard_mode'));
         }
     }
 });
-
-// The "Indiana Jones" Voice Synth
-function speak(message) {
-    const speech = new SpeechSynthesisUtterance(message);
-    speech.pitch = 0.8; // Deeper voice
-    speech.rate = 0.9;  // Slower, more deliberate
-    window.speechSynthesis.speak(speech);
-}
 
 // This function will be triggered by the Raspberry Pi data
 function adjustCamouflage(brightnessValue) {
@@ -152,32 +145,43 @@ socket.onmessage = (event) => {
     }
 };
 
-// Function to handle the specific logic for voice commands
+
 function handleVoiceCommand(command) {
-    const feedback = document.getElementById('voice-companion');
+    const text = command.toLowerCase();
+    console.log("Processing Pirate Command:", text);
 
-    // "My Balance" command
-    if (command.includes('balance') || command.includes('gold')) {
-        speak(`Captain, your chest contains ${checkingBalance} gold coins.`);
-        feedback.innerHTML = `<p><em>“Checking the ledger... You have ${checkingBalance} gold.”</em></p>`;
+    const balanceKeywords = ['balance', 'gold', 'coins', 'much', 'hold'];
+    if (balanceKeywords.some(key => text.includes(key))) {
+        speak(pirateTranslate('balance'));
+        return; // Exit function so it doesn't trigger multiple commands
+    }
+    
+    const transferKeywords = ['transfer', 'move', 'send', 'vault', 'stash'];
+    if (transferKeywords.some(key => text.includes(key))) {
+        if (checkingBalance > 0) {
+            
+            // Moves all current checking gold to savings
+            const amount = checkingBalance;
+            savingsBalance += amount;
+            checkingBalance = 0;
+            
+            updateDisplay();
+            speak(pirateTranslate('transfer'));
+            
+            // Haptic Feedback (Double pulse for success)
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        } else {
+            speak(pirateTranslate('error'));
+        }
+        return;
     }
 
-    // "Transfer" command
-    if (command.includes('transfer')) {
-        const amount = checkingBalance;
-        savingsBalance += amount;
-        checkingBalance = 0;
-        updateDisplay();
-        speak("All gold has been moved to the vault for safekeeping.");
-    }
-
-    // "Spy Mode" command
-    if (command.includes('spy mode') || command.includes('invisible')) {
-        document.body.classList.add('spy-mode');
-        speak("Going dark. Invisible mode active.");
+    const spyKeywords = ['spy', 'invisible', 'dark', 'douse', 'glim'];
+    if (spyKeywords.some(key => text.includes(key))) {
+        toggleSpyMode(); 
+        return;
     }
 }
-
 socket.onopen = () => {
     document.getElementById('connection-status').style.background = '#2ecc71'; // Green
     document.getElementById('status-text').textContent = "Pi Online";
@@ -217,17 +221,17 @@ function startSpyVoice() {
     isMicActive = true;
     mic.start();
     document.getElementById('status-text').textContent = "Mic: Listening...";
-    console.log("Spy Ear Online.");
+    console.log("Systems Online.");
 }
 
 function stopSpyVoice() {
     isMicActive = false; 
     mic.stop(); // This triggers the 'onend' event
     document.getElementById('status-text').textContent = "Mic: Dormant";
-    speak("The ear is closed, Captain. Stealth protocols offline.");
+    speak("The ear is closed, Captain. System offline.");
 }
 
-// 🛡️ The Updated Watchdog Timer
+//The Updated Watchdog Timer
 mic.onend = () => {
     // Only restart if the user HASN'T manually stopped it
     if (isMicActive) {
@@ -237,3 +241,55 @@ mic.onend = () => {
         console.log("Mic successfully deactivated.");
     }
 };
+
+// Pirate voice from here to line 285
+
+let adventurerVoice = null;
+
+function loadVoices() {
+    const voices = window.speechSynthesis.getVoices();
+    
+    // Specifically hunting for the "David" voice
+    adventurerVoice = voices.find(voice => voice.name.includes('David'));
+
+    // Fallback if David isn't found (like on Mac/Linux)
+    if (!adventurerVoice) {
+        adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
+    }
+}
+
+// Re-hook the event listener
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(message) {
+    window.speechSynthesis.cancel(); // Stop any current speech immediately
+
+    const speech = new SpeechSynthesisUtterance(message);
+    
+    if (adventurerVoice) {
+        speech.voice = adventurerVoice;
+    }
+
+    // Your requested "Deep & Slow" settings
+    speech.pitch = 0.4; 
+    speech.rate = 0.65; 
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+//Tells the browser to load the voices as soon as they are ready
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices(); 
+
+function pirateTranslate(key) {
+    const phrases = {
+        'balance': `Avast! Ye have ${checkingBalance} gold coins in the hold, Captain.`,
+        'transfer': `Arr! Moving the loot to the deep vault!`,
+        'spy_mode': `Dousing the lanterns... we're invisible now, ye scallywag.`,
+        'standard_mode': `Returning to the clearing, landlubber.`,
+        'error': `Belay that! We haven't enough gold for such a venture!`
+    };
+    return phrases[key] || key;
+}
