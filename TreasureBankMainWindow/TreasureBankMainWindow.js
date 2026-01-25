@@ -249,7 +249,7 @@ let adventurerVoice = null;
 function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
     
-    adventurerVoice = voices.find(voice => voice.name.includes('Irish'));
+    adventurerVoice = voices.find(voice => voice.name.includes('en-IE'));
 
     if (!adventurerVoice) {
         adventurerVoice = voices.find(voice => voice.name.includes('Male')) || voices[0];
