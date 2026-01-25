@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metal Investment Platform</title>
+    <link rel="stylesheet" href="invest.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Wolf of Wall "-k the Plank" Street</h1>
+        <p class="subtitle">Choose your precious metal investment strategy</p>
+        
+        <div class="investment-buttons">
+            <button class="invest-btn gold-btn" onclick="investInMetal('Gold')">
+                Shillings
+            </button>
+            
+            <button class="invest-btn silver-btn" onclick="investInMetal('Silver')">
+                Diblooms
+            </button>
+            
+            <button class="invest-btn bronze-btn" onclick="investInMetal('Bronze')">
+                Booty
+            </button>
+        </div>
+
+        <div class="price-info">
+            <div class="price-card gold">
+                <h3> Gold Shillings</h3>
+                <p>High risk, High reward</p>
+                <p class="invested-amount">Invested: $<span id="gold-invested">0.00</span></p>
+                <button class="cashout-btn" onclick="cashOut('Gold')">Cash Out</button>
+            </div>
+            
+            <div class="price-card silver">
+                <h3> Silver Diblooms</h3>
+                <p>Solid, consistent returns</p>
+                <p class="invested-amount">Invested: $<span id="silver-invested">0.00</span></p>
+                <button class="cashout-btn" onclick="cashOut('Silver')">Cash Out</button>
+            </div>
+            
+            <div class="price-card bronze">
+                <h3> Bronze Booty</h3>
+                <p>Entry-level investment option</p>
+                <p class="invested-amount">Invested: $<span id="bronze-invested">0.00</span></p>
+                <button class="cashout-btn" onclick="cashOut('Bronze')">Cash Out</button>
+            </div>
+        </div>
+        <div class="available-funds"></div>
+        <div class="funds-display">
+            <h4>Your Available Coins</h4>
+            <p class="amount">$1,250.00</p>
+            <h5>How much you have to invest</h5>
+        </div> 
+        <div class="transaction-controls">
+                <input type="number" id="gold-amount" placeholder="Amount of coins..." min="0.01" step="0.01">
+                <button onclick="processInvestment()" class="invest-submit-btn">Invest</button>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive sparkle effect
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.98) {
+                createSparkle(e.clientX, e.clientY);
+            }
+        });
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.style.cssText = `
+                position: fixed;
+                left: ${x}px;
+                top: ${y}px;
+                width: 4px;
+                height: 4px;
+                background: white;
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 1000;
+                animation: sparkleAnim 1s ease-out forwards;
+            `;
+            
+            document.body.appendChild(sparkle);
+            
+            setTimeout(() => sparkle.remove(), 1000);
+        }
+        
+        // Add sparkle animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes sparkleAnim {
+                0% { opacity: 1; transform: scale(0) rotate(0deg); }
+                50% { opacity: 1; transform: scale(1) rotate(180deg); }
+                100% { opacity: 0; transform: scale(0) rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    <script src="invest.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+// Store investments
+const investments = {
+    'Gold': 0,
+    'Silver': 0,
+    'Bronze': 0
+};
+
+// Track selected metal and balance
+let selectedMetal = null;
+let availableBalance = 1250.00;
+
+// Function to handle metal selection
+function investInMetal(metal) {
+    selectedMetal = metal;
+    const button = event.target;
+    button.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        button.style.transform = '';
+        console.log(`Selected metal: ${metal}`);
+    }, 150);
+}
+
+// Function to update balance display
+function updateBalanceDisplay() {
+    const balanceElement = document.querySelector('.funds-display .amount');
+    if (balanceElement) {
+        balanceElement.textContent = `$${availableBalance.toFixed(2)}`;
+    }
+}
+
+// Function to update invested amounts display
+function updateInvestedDisplay() {
+    document.getElementById('gold-invested').textContent = investments['Gold'].toFixed(2);
+    document.getElementById('silver-invested').textContent = investments['Silver'].toFixed(2);
+    document.getElementById('bronze-invested').textContent = investments['Bronze'].toFixed(2);
+}
+
+// Function to process investment
+function processInvestment() {
+    const amountInput = document.getElementById('gold-amount');
+    
+    if (!amountInput) {
+        console.error('Amount input field not found');
+        return;
+    }
+    
+    if (!selectedMetal) {
+        alert('Please select a metal first!');
+        return;
+    }
+    
+    const inputValue = amountInput.value.trim();
+    if (!inputValue) {
+        alert('Please enter an amount!');
+        return;
+    }
+    
+    const amount = parseFloat(inputValue);
+    
+    if (isNaN(amount)) {
+        alert('Please enter a valid number!');
+        return;
+    }
+    
+    if (amount <= 0) {
+        alert('Amount must be greater than zero!');
+        return;
+    }
+    
+    if (amount > availableBalance) {
+        alert(`Insufficient funds! You have $${availableBalance.toFixed(2)} available.`);
+        return;
+    }
+    
+    availableBalance -= amount;
+    investments[selectedMetal] += amount;
+    
+    updateBalanceDisplay();
+    updateInvestedDisplay();
+    
+    amountInput.value = '';
+    selectedMetal = null;
+}
+
+// Function to cash out investment
+function cashOut(metal) {
+    if (!investments.hasOwnProperty(metal)) {
+        return;
+    }
+    
+    const amount = investments[metal];
+    
+    if (amount <= 0) {
+        return;
+    }
+    
+    let returnAmount = amount;
+    
+    if (metal === 'Gold') {
+        returnAmount = amount * (Math.random() * 2);
+    } else if (metal === 'Silver') {
+        returnAmount = amount * (Math.random() * 1.4 + 0.3);
+    } else if (metal === 'Bronze') {
+        returnAmount = amount * (Math.random() + 0.5);
+    }
+    
+    returnAmount = Math.max(0, returnAmount);
+    availableBalance += returnAmount;
+    investments[metal] = 0;
+    
+    updateBalanceDisplay();
+    updateInvestedDisplay();
+}
+    
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const amountInput = document.getElementById('gold-amount');
+    if (amountInput) {
+        amountInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processInvestment();
+            }
+        });
+    }
+    
+    updateBalanceDisplay();
+    updateInvestedDisplay();
+});
+;
+
